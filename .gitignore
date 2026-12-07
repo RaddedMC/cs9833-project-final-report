@@ -5,3 +5,6 @@
 *.synctex.gz
 *.blg
 *.bbl
+
+# The hyperref package creates a .out file to track links
+*.out 

@@ -1,5 +1,8 @@
 \documentclass[journal,comsoc]{IEEEtran}
 
+\usepackage{xurl}
+\usepackage{hyperref} % Can be removed easily
+
 \ifCLASSOPTIONcompsoc
   % IEEE Computer Society needs nocompress option
   % requires cite.sty v4.0 or later (November 2003)
@@ -17,12 +20,12 @@
 
 
 \begin{document}
-\title{CS 9833 Project}
 
+\title{CS 9833 Project}
 \author{James Nicholls, ECE, PhD, Brodey Miller, CS, Masters}
 
 % The paper headers
-\markboth{CS 9833,~Fall 2026}%
+\markboth{CS 9833 ML in CyberSec,~Fall 2026}%
 {Nicholls and Miller: Final Project}
 
 \maketitle
@@ -35,7 +38,7 @@ The abstract goes here.
 
 \IEEEdisplaynontitleabstractindextext
 \IEEEpeerreviewmaketitle
-% \IEEEraisesectionheading{ }
+% \IEEEraisesectionheading{ } < caused issues and I didn't see it used in any of the examples for this style
 \section{Problem}
 \IEEEPARstart{I}{ntrusion} detection is a well-researched task in Machine Learning and Computer Networks.
 Currently, it is quite difficult to provide antivirus or Intrusion Detection System (IDS) protection at the edge of an IoT network. 
@@ -50,26 +53,27 @@ We assume there is an external actor we can't detect who can compromise our devi
 
 \subsection{Scope}
 \noindent We are concerned with detecting a rogue node inside a newtwork that we control.
-In our scenario, we have a network with some IoT devices.
-One or more of the connected IoT devices have become a malicious actor.
+In our scenario, we have a network with some connected IoT devices.
+One or more of the connected IoT devices have become a malicious actor without our network detecting or becoming aware.
 We want to detect and stop anomalous traffic comin from those devices.
 In other words, we are detecting if any node in our network has become a part of a botnet.
 To keep the experiment reasonable for this course and our constraints, we are only focusing on DDoS-class attacks.
 
 \section{Methodology}
-\noindent asdf
+\noindent We are concerned with 
 
 \section{Experimental Setup}
 \noindent Our experiment uses the CICIoT-2023 dataset \cite{CICIoT2023}, focusing on the benign and DDoS-related classes.
 
 Working on just a Probablistic detector: ((Do we want to tune the threshold as part of our experiment?))
 \begin{itemize}
-  \item Probability > 0.5 lean to 1 (attack).
-  \item Probability < 0.5 lean to 0 (benign).
+  \item Probability \textgreater 0.5 lean to 1 (attack).
+  \item Probability \textless 0.5 lean to 0 (benign).
 \end{itemize}
 
-To generate training and testing data, the CICIoT-2023 training pipeline was modified. 
+To generate training and testing data, the CICIoT-2023 pcap2csv pipeline (file TODO name found at \url{https://cicresearch.ca/IOTDataset/CIC_IOT_Dataset2023/} in the TODO folder) was modified. 
 The program takes PCAP files (containing raw traffic data) and outputs CSVs (containing features extracted from raw data of packets or flows).
+Our primary modification was in the file \text{Feature\_extractor.py} to introduce a sliding window into the CSV generation, seperating flows into smaller rows with less time-series information.
 
 To test the implementation of the detector we first worked on a reduced dataset, using only the first (unnumbered) pcap from the benign and DDoS-ICMP classes.
 This results in a simple binary classifier with an "attack" class which only contains one style of attack. 
@@ -78,7 +82,7 @@ Original classification ran into overfitting and near perfect accuracy.
 This was due to the protocol type for our training classes of Benign and ICMP Flood.
 All benign traffic for the selected csvs had a type of 6 or 17 (tcp or udp?), while all ICMP traffic had a type of 1 (icmp).
 This lack of overlap made the protocol type a giveaway feature, resulting in little legitimate learning for our model.
-
+To resolve this, the protocol type was (TODO: temporarily?) removed from the training features and a third class (?) was added to the dataset.
 
 \section{Results}
 \noindent asdf
@@ -93,11 +97,21 @@ This way we can get best inference
 \noindent asdf
 
 \section{Discussion}
-\noindent asdf
+\noindent The CICIoT paper \cite{CICIoT2023} provides multiple baseline comparisons with across several models, including Logistic Regression.
+These results display each model's performance across differing numbers of classes.
+Though not identical to our context, these results are still a classification on the same data as ours. 
+This allows us to reasoably compare our results against and see if a model's performance significantly differs.
+
+\subsection{Research Extensions}
+\begin{itemize}
+  \item What if the botnet then varies its attack volume to escape the time window that we are detecting?
+  \item I wonder if sliding window may result in better or worse performance under real time DoS attacks? 
+  \subitem I.e. memory overflow, reconstruction time, detection time being slower, etc.
+\end{itemize}
+
 
 \section{Conclusion}
 \noindent The conclusion goes here.
-\cite{krizhevsky_cifar_2009}
 
 \section{Acknowledgments}
 \noindent Text describing those who supported your paper.
