@@ -21,7 +21,7 @@
 
 \begin{document}
 
-\title{CS 9833 Project}
+\title{CS 9833 Project: Detection of Rogue Insider Nodes in an IoT Network}
 \author{James Nicholls, ECE, PhD, Brodey Miller, CS, Masters}
 
 % The paper headers
@@ -38,80 +38,165 @@ The abstract goes here.
 
 \IEEEdisplaynontitleabstractindextext
 \IEEEpeerreviewmaketitle
-% \IEEEraisesectionheading{ } < caused issues and I didn't see it used in any of the examples for this style
-\section{Problem}
-\IEEEPARstart{I}{ntrusion} detection is a well-researched task in Machine Learning and Computer Networks.
-Currently, it is quite difficult to provide antivirus or Intrusion Detection System (IDS) protection at the edge of an IoT network. 
+% \IEEEraisesectionheading{ } <- caused issues and I didn't see it used in any of the examples for this style
+\section{Introduction}
+\IEEEPARstart{I}{ntrusion} detection is a well-researched task in Machine Learning and Cybersecurity.
+[More background on why -- cite our claim that IDS is well researched, mention the centralized nature?]
+An Intrusion Detection System (IDS) is usually an off-band, listen-only device (SOURCE?), 
+deployed inside a network alongside a network hub (switch or router). % < I hate how this sounds and it's kinda wrong
+[]
+Internet of Things (IoT) devices are ...
+Due to the centralized nature of an IDS, it is quite difficult to provide antivirus or IDS protection at the edge of an IoT network. 
 As a result, there is a gap in vulnerability detection on resource-constrained IoT devices \cite{zhang_iot_2014, litoussi_iot_2020}. 
-Vulnerability detection is typically run at a centralized or controller level which introduces vulnerability to DoS attacks \cite{albulayhi_iot_2021}. 
+Vulnerability detection is typically run at a centralized or controller level which introduces vulnerability to DoS attacks \cite{albulayhi_iot_2021}.
 Detecting rogue devices early is vital to ensure functionality and prevent harm being done to and from IoT devices in a network.
 
-\subsection{Threat Model}
+This paper is organized as follows: 
+TODO once paper is done.
+Section \ref{threat} is something
+
+\section{Threat Model} \label{threat}
 \noindent We are focused on exploring a small IoT network with a set of resource-constrained nodes and a centralized gateway. 
-These nodes can be compromised through physical or local wireless access and known vulnerability exploits (TODO GITHUB LINKS:[3][4]).
-We assume there is an external actor we can't detect who can compromise our devices, and must detect a rogue node or attack from these compromised devices.
+These nodes can be compromised through physical or local wireless access and other known vulnerability exploits \cite{mahmoud_internet_2015} (TODO GITHUB LINKS:[3][4]). 
+% (Also that citation above is somewhat broad, we can totally look deeper into what it sources).
+Alongside specific vulnerabilities, users often modify their own devices with untrusted software or hardware.
+[IF POSSIBLE: car movie hacking example]
+This allows potentially secured devices to be bypassed and unintentionally compromised by internally trusted users.
+As such, we assume there is an external, undetectable actor who can compromise our devices.
+We must then detect a rogue node or attack from these compromised devices.
 
 \subsection{Scope}
-\noindent We are concerned with detecting a rogue node inside a newtwork that we control.
-In our scenario, we have a network with some connected IoT devices.
-One or more of the connected IoT devices have become a malicious actor without our network detecting or becoming aware.
-We want to detect and stop anomalous traffic comin from those devices.
+\noindent We are concerned with detecting a rogue node inside a network that we control.
+In our theoretical scenario, we have a small network with some connected IoT devices.
+One or more of the connected IoT devices have become a malicious actor without our network detecting or becoming aware of the fact.
+We want to detect and stop anomalous traffic coming from those devices.
 In other words, we are detecting if any node in our network has become a part of a botnet.
-To keep the experiment reasonable for this course and our constraints, we are only focusing on DDoS-class attacks.
+% To keep the experiment reasonable for this course and our constraints, we are only focusing on DDoS-class attacks.
+We will not be simulating or replication a physical IoT network, nor will we be detecting or attacking on a live network.
+The proposed method is applied exclusively to the classification task, focused on and motivated by these threats to IoT devices.
 
-\section{Methodology}
-\noindent We are concerned with 
+\section{Methodology} \label{method}
+\noindent Our classification \dots
+We first downloaded the CICIoT-2023 dataset from the Canadian Institute for Cybersecurity (CIC) research portal.
+Then the raw network traffic is processed, and our sliding window clips flows based on the chosen hyperparameter.
+% More detail about sliding window? It is our main contribution, after all
+Finally, statistically significant features are extracted from the network traffic and used to train the Logistic Regression model in a supervised manner.
 
-\section{Experimental Setup}
+
+\subsection{Data}
 \noindent Our experiment uses the CICIoT-2023 dataset \cite{CICIoT2023}, focusing on the benign and DDoS-related classes.
+The dataset is hosted at \url{https://cicresearch.ca/IOTDataset/CIC_IOT_Dataset2023/}, and contains subdirectories for different applications. 
+This dataset contains 33 attacks in 7 primary classes, with an additional benign class.
+The dataset provides raw network traffic in the form of Packet CAPture (PCAP) files,
+as well as Comma Separated Value (CSVs) files (containing features extracted from raw data of packets or flows).
+% ^ First reference and definition of PCAP and CSV
+The subdirectories for the dataset contain the raw network traffic, the CSV files generated by the authords,
+examples for training a model with this data, and supplementary code and information for the tools used during the production of the data. 
 
-Working on just a Probablistic detector: ((Do we want to tune the threshold as part of our experiment?))
+To generate training and testing data for our experiment, the pcap2csv pipeline (found in the "pcap2csv" folder) was modified. 
+The program takes PCAP files and outputs the features in a CSV.
+Our primary modification was in the file \text{Feature\_extractor.py} to introduce a sliding window into the CSV generation, separating flows into smaller rows with less time-series information.
+
+The selected value for a sliding window is a form of hyperparameter tuning,
+
+\section{Experimental Setup} \label{experiment}
+\noindent 
+
+Working on just a probabilistic detector: ((Do we want to tune the threshold as part of our experiment?))
 \begin{itemize}
   \item Probability \textgreater 0.5 lean to 1 (attack).
   \item Probability \textless 0.5 lean to 0 (benign).
 \end{itemize}
 
-To generate training and testing data, the CICIoT-2023 pcap2csv pipeline (file TODO name found at \url{https://cicresearch.ca/IOTDataset/CIC_IOT_Dataset2023/} in the TODO folder) was modified. 
-The program takes PCAP files (containing raw traffic data) and outputs CSVs (containing features extracted from raw data of packets or flows).
-Our primary modification was in the file \text{Feature\_extractor.py} to introduce a sliding window into the CSV generation, seperating flows into smaller rows with less time-series information.
+We [DID/DID NOT] optimize a threshold for each model evaluation.
 
-To test the implementation of the detector we first worked on a reduced dataset, using only the first (unnumbered) pcap from the benign and DDoS-ICMP classes.
-This results in a simple binary classifier with an "attack" class which only contains one style of attack. 
+\subsection{Logistic Regression}
+\noindent We chose Logistic Regression for our model as it was simple to implement and the most familiar model to us for this task.
+Logistic Regression is also a commonly used model for network classification \cite{bapat_identifying_2018}, and is one of the model types evaluated by \cite{CICIoT2023}.
+This gives us a simple and trustworthy external baseline to compare against.
+Since our optimization primarily is in the data preprocessing step, we can determine if and how our method affects this model.
 
-Original classification ran into overfitting and near perfect accuracy.
+TODO: Mention what features we used/whitelisted in training/testing
+
+We conducted multiple experiments to view the progress of our model in stages as we grew more familiar with the dataset and our proposed method.
+
+\subsection{Experiment 1} \label{q:bin_icmp}
+\noindent The first experiment was running our base Logistic Regression model on two classes: benign and DDoS-ICMP-flood.
+This reduced dataset included every PCAP file from both the benign and DDoS-ICMP-flood classes, making a total of 31 files and X rows of training data.
+% To test the implementation of the detector we first worked on a reduced dataset, using only the first (unnumbered) PCAP from the benign and DDoS-ICMP classes.
+This results in a simple binary classifier with an "attack" class which only contains one type of attack.
+
+Our first run of this classification model ran into overfitting and near perfect accuracy,
+converging to 99\% across all metrics within 5 epochs at a learning rate of 0.001.
 This was due to the protocol type for our training classes of Benign and ICMP Flood.
-All benign traffic for the selected csvs had a type of 6 or 17 (tcp or udp?), while all ICMP traffic had a type of 1 (icmp).
+All benign traffic for the selected CSV had a type of 6 or 17 (TCP or UDP?), while all ICMP traffic had a type of 1 (ICMP).
 This lack of overlap made the protocol type a giveaway feature, resulting in little legitimate learning for our model.
-To resolve this, the protocol type was (TODO: temporarily?) removed from the training features and a third class (?) was added to the dataset.
+To resolve this, the protocol type was removed from the training features for this experiment. % TODO: update with ref?
+% In this experiment, the protocol\_type feature was blacklisted from training and testing.
 
-\section{Results}
+After this modification was made, more realistic results were found.
+The model converged to [TODO].
+
+\subsection{Experiment 2}
+\noindent Once this was confirmed to produce more realistic results, we extended the problem to a multiclass classification problem with the same Logistic Regression model.
+This introduced many remaining (non-DDoS) classes to the training and testing data.
+All possible benign files were still included in training, while only one file of each new class was included.
+Classes included were: benign, backdoor-malware, browserhijacking, commandinjection, ddos-http-flood, ddos-slowloris, dictionarybruteforce, dns-spoofing, recon-hostdiscovery,
+recon-osscan, recon-pingsweep, recon-portscan, sqlinjection, uploading-attack, vulnerabilityscan, and xss.
+
+Checking out why the underfull is happening 
+
+\subsection{Experiment 3}
+\noindent Next, we reduced the classification from multiclass back to binary, but kept multiple attack types and classes in the training data.
+The LogReg model will only classify between benign and malicious labels.
+
+
+\subsection{Experiment 4}
+\noindent For the next experiment, every attack and class was included in the training data.
+The LogReg model will again only classify between benign and malicious labels.
+
+
+\section{Results} \label{results}
 \noindent asdf
 
 You can train an ML model which finetunes the hyperparameter of which resolution (time) window gets the best result  
 This way we can get best inference 
 
-\section{Training curves}
+\subsection{Training Curves}
 \noindent asdf
 
-\section{Comparison}
-\noindent asdf
-
-\section{Discussion}
-\noindent The CICIoT paper \cite{CICIoT2023} provides multiple baseline comparisons with across several models, including Logistic Regression.
-These results display each model's performance across differing numbers of classes.
+\section{Analysis}
+\noindent The CICIoT paper \cite{CICIoT2023} provides baseline comparisons across several models.
+These results are split into three cases, which display each model's performance across 2, 8, and 34 unique classes using an 80/20 train/test split.
 Though not identical to our context, these results are still a classification on the same data as ours. 
-This allows us to reasoably compare our results against and see if a model's performance significantly differs.
+This allows us to reasonably compare our results against and see if a model's performance significantly differs.
+
+Something worth noting (IMO): varying the time window potentially allows more realistic applications in a live environment.
+The basic classifier (and CSV generation method) from CICIoT2023 assumes a complete and finished flow, so detection occurs after a connection closes.
+Using smaller time windows slices flows into pieces, removing the completed view from the IDS's perspective.
+This, in theory, allows for a more realistic evaluation of a system, and can allow threats to be detected sooner.
+A quicker response means automated or manual interventions can be activated, preventing damages to the network or node.
+
+\subsection{Limitations}
+\noindent As a small-scope course project, there are numerous limitations that come with these results.
+\begin{itemize}
+  \item Limited compute
+  \item Large datasets, limited storage and processing power/time
+  \item Etc
+\end{itemize}
 
 \subsection{Research Extensions}
+\noindent There are many directions these results and ideas can be taken.
 \begin{itemize}
   \item What if the botnet then varies its attack volume to escape the time window that we are detecting?
-  \item I wonder if sliding window may result in better or worse performance under real time DoS attacks? 
-  \subitem I.e. memory overflow, reconstruction time, detection time being slower, etc.
+  \item I wonder if sliding window may result in better or worse performance under real time DoS attacks? (I.e. memory overflow, reconstruction time, detection time being slower, etc.)
 \end{itemize}
 
 
 \section{Conclusion}
 \noindent The conclusion goes here.
+
+Code repository can be found at \url{https://github.com/RaddedMC/cs9833-term-project/}
 
 \section{Acknowledgments}
 \noindent Text describing those who supported your paper.

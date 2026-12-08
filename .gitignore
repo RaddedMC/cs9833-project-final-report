@@ -8,3 +8,6 @@
 
 # The hyperref package creates a .out file to track links
 *.out 
+
+# Local enviroment storage
+/.vscode
