@@ -2,6 +2,8 @@
 
 \usepackage{xurl}
 \usepackage{hyperref} % Can be removed easily
+\usepackage{graphicx}
+\usepackage{pdflscape}
 
 \ifCLASSOPTIONcompsoc
   % IEEE Computer Society needs nocompress option
@@ -198,9 +200,100 @@ A quicker response means automated or manual interventions can be activated, pre
 
 Code repository can be found at \url{https://github.com/RaddedMC/cs9833-term-project/}
 
-\section{Acknowledgments}
-\noindent Text describing those who supported your paper.
+\newpage
+\appendices
+\section{Experiment 1}
+\subsection{Confusion matrix}
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.48\textwidth]{img/exp1conf.png}
+  \caption{Confusion matrix for experiment 1}
+  \label{fig:exp1-confmatrix}
+\end{figure}
 
+\section{Experiment 2}
+\subsection{Learning Curves}
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.48\textwidth]{img/exp2curv.png}
+  \caption{Learning curves for experiment 2}
+  \label{fig:exp2-learncurves}
+\end{figure}
+
+\begin{landscape}
+\subsection{Confusion matrix}
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.9\textwidth]{img/exp2conf.png}
+  \caption{Confusion matrix for experiment 2}
+  \label{fig:exp2-confmatrix}
+\end{figure}
+\end{landscape}
+
+\section{Experiment 3}
+\subsection{Learning Curves}
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.48\textwidth]{img/exp3curv.png}
+  \caption{Learning curves for experiment 3}
+  \label{fig:exp3-learncurves}
+\end{figure}
+
+\subsection{Confusion matrices}
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.48\textwidth]{img/exp3conv-train.png}
+  \caption{Training confusion matrix for experiment 3}
+  \label{fig:exp3-confmatrix-train}
+\end{figure}
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.48\textwidth]{img/exp3conv-val.png}
+  \caption{Validation confusion matrix for experiment 3}
+  \label{fig:exp3-confmatrix-train}
+\end{figure}
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.48\textwidth]{img/exp3conv-test.png}
+  \caption{Testing confusion matrix for experiment 3}
+  \label{fig:exp3-confmatrix-train}
+\end{figure}
+
+\pagebreak
+% TODO: This label is appearing on the wrong page
+\section{Experiment 4}
+\subsection{Learning Curves}
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.48\textwidth]{img/exp4curv.png}
+  \caption{Learning curves for experiment 4}
+  \label{fig:exp4-learncurves}
+\end{figure}
+
+\subsection{Confusion matrices}
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.48\textwidth]{img/exp4conv-train.png}
+  \caption{Training confusion matrix for experiment 4}
+  \label{fig:exp4-confmatrix-train}
+\end{figure}
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.48\textwidth]{img/exp4conv-val.png}
+  \caption{Validation confusion matrix for experiment 4}
+  \label{fig:exp4-confmatrix-train}
+\end{figure}
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.48\textwidth]{img/exp4conv-test.png}
+  \caption{Testing confusion matrix for experiment 4}
+  \label{fig:exp4-confmatrix-train}
+\end{figure}
+
+\section{Experiment 5}
+
+
+\newpage
 \bibliographystyle{IEEEtran}
 \bibliography{cs9833-project-final-report}
 \end{document}
