@@ -24,7 +24,7 @@
 
 \begin{document}
 
-\title{CS 9833 Project: Detection of Rogue Insider Nodes in an IoT Network}
+\title{Detection of Rogue Insider Nodes in an IoT Network in real-time using Sliding Window}
 \author{James Nicholls, ECE, PhD, Brodey Miller, CS, Masters}
 
 % The paper headers
@@ -38,24 +38,19 @@
 \begin{abstract}
 Despite being widely deployed and integrated in many personal and professional environments, 
 Internet of Things (IoT) devices struggle to be secure due to their limited compute power, ease of access, and distributed nature.
-Moreover, IoT devices are common targets for hacking, creating compromised nodes inside a network which can then enact attacks without the device's owner knowing.
-Protecting these devices is thus essential for a network.
+Protecting these devices is essential for a network since they are common targets for hacking. A compromised IoT device creates a node inside a network which can enact attacks without the device owner knowing.
 We evaluate IDS strategies on IoT dataset, and investigate a sliding window for evaluation and detection in order to notify network owners of rogue nodes inside networks faster.
-[TODO: brief results]
+% TODO: brief results
 \end{abstract}}
 
 \IEEEdisplaynontitleabstractindextext
 \IEEEpeerreviewmaketitle
 % \IEEEraisesectionheading{ } <- caused issues and I didn't see it used in any of the examples for this style
-\section{Introduction}
-\IEEEPARstart{I}{ntrusion} detection is a well-researched task in Machine Learning and Cybersecurity.
-As machine learning has grown more present, classifying traffic has grown to be a promising direction alongside rule-based and anomaly-based detectors.  
-An Intrusion Detection System (IDS) is usually an off-band, listen-only device, 
-deployed inside a network alongside a network hub (switch or router). % < I hate how this sounds and it's kinda wrong
-An IDS can be centralized or distributed, each coming with unique problems \cite{benkhelifa_critical_2018}.
-Often an IDS is a single point in smaller networks, like home networks, making the IDS a central piece of the network that monitors traffic passing through to the broader network.
-Centralized IDSs are common in home networks, where numerous devices can be deployed without requiring complex management practices.
+\section{Background}\label{background}
+\IEEEPARstart{A}{n} Intrusion Detection System (IDS) is a listen-only device deployed inside a network alongside a network hub (switch or router). Modern IDS implementations employ Machine Learning (ML) alongside rule-based and anomaly-based detectors. While they can operate in a decentralized fashion, many deployments are centralized \cite{benkhelifa_critical_2018}. Centralized IDS monitors traffic passing through it to the broader network. This deployment style is common to home networks, where numerous devices can be deployed without requiring complex management practices.
 Distributed IDSs can be positioned alongside multiple nodes within a network providing broader coverage at the cost of managing multiple IDSs.
+
+% TODO: Not sure if we need to go into as much detail about decentralized IDS but I'm for it
 
 Internet of Things (IoT) devices are physical (or virtual) objects that can connect to the internet and communicate with other devices or users.
 These objects are often numerous, communicate through a wireless connection, and have no designated deployment location.
@@ -67,12 +62,18 @@ and devices they interact with while having very limited compute and power \cite
 These vast deployments and struggles for security require additional protections, either in the form of better protocols and security on devices, or external security measures like an IDS \cite{kim_review_2020}.
 Since regulating and managing best practices for devices across every produced IoT device is difficult, the viability of IDS detection is our priority.
 
+% TODO: I just placed this blurb here but we can move it elsewhere if helpful
+IDS categorizes network data into \textit{flows}, which represent a single network connection by a fixed set of features. Flows are identified by their source/destination IP addresses, ports, and protocol. 
+
+\section{Introduction} \label{intro}
 Due to the centralized nature of a home IDS, it is quite difficult to provide antivirus or IDS protection at the edge of an IoT network. 
 As a result, there is a gap in vulnerability detection on resource-constrained IoT devices \cite{zhang_iot_2014, litoussi_iot_2020}. 
 Vulnerability detection is typically run at a centralized or controller level which introduces vulnerability to DoS attacks.
 Detecting rogue devices early is vital to ensure functionality and prevent harm being done to and from IoT devices in a network.
 
-This paper is organized as follows: 
+We introduce a sliding-window approach which, when training an IDS ML system, which increases the temporal resolution of flow processing to a fixed window length. This is used as a hyperparameter in training, creating a trade-off between detection rate and detection accuracy. 
+% TODO: I'm not yet sure if there is a trade-off
+
 Section \ref{threat} describes the threat model and motivation for this work, 
 and Section \ref{method} explains our method and the gap it addresses.
 Next, Section \ref{experiment} describes how the experiments were run, and other rules followed by each experiment.
@@ -83,18 +84,18 @@ Finally, we analyze and compare our results in Section \ref{analysis} before con
 \noindent We are focused on exploring a small IoT network with a set of resource-constrained nodes and a centralized gateway. 
 These nodes can be compromised through physical or local wireless access and other known vulnerability exploits \cite{mahmoud_internet_2015, bellini_anyone_2024}. 
 % (Also that citation above is somewhat broad, we can totally look deeper into what it sources).
+% TODO: It's normal to have broad citations :P
 Alongside specific vulnerabilities, users often modify their own devices with untrusted software or hardware.
 This allows potentially secured devices to be bypassed and unintentionally compromised by internally trusted users \cite{amiri-zarandi_federated_2023}.
 As such, we assume there is an external, undetectable actor who can compromise our devices.
 We must then detect a rogue node or attack from these compromised devices.
 
 \subsection{Scope}
-\noindent We are concerned with detecting a rogue node inside a network that we control.
-In our theoretical scenario, we have a small network with some connected IoT devices.
-One or more of the connected IoT devices have become a malicious actor without our network detecting or becoming aware of the fact.
-We want to detect and stop anomalous traffic coming from those devices.
-In other words, we are detecting if any node in our network has become a part of a botnet.
-We will not be simulating or replication a physical IoT network, nor will we be detecting or attacking on a live network.
+\noindent Our goal is to detect a rogue node inside a network that we control.
+Suppose there is a small network with some connected IoT devices.
+One or more of the connected IoT devices have become a malicious actor through some means outside of our control.
+We want to analyze the device traffic to detect any malicious behaviour.
+We will not be simulating or replicating a physical IoT network, nor will we be detecting or attacking on a live network.
 The proposed method is applied exclusively to the classification task of an IDS, focused on and motivated by these threats to IoT devices.
 
 \section{Methodology} \label{method}
@@ -105,7 +106,7 @@ As such, we propose a sliding window on packets in a preprocessing stage before 
 This sliding window creates a cutoff for traffic before it must be classified, 
 processing packets within a certain time window rather than completing and analyzing the full flow.
 
-For our experiments, we first downloaded the CICIoT-2023 dataset from the Canadian Institute for Cybersecurity (CIC) research portal.
+For our experiments, we first downloaded the CICIoT-2023 dataset from the Canadian Institute for Cybersecurity (CIC) research portal \cite{CICIoT2023}.
 Then the raw network traffic is processed, and our sliding window clips flows based on the chosen hyperparameter.
 Finally, statistically significant features are extracted from the network traffic and used to train the Logistic Regression model in a supervised manner.
 
@@ -113,9 +114,10 @@ Finally, statistically significant features are extracted from the network traff
 \noindent Our experiment uses the CICIoT-2023 dataset \cite{CICIoT2023}, focusing on the benign and DDoS-related classes.
 The dataset is hosted at \url{https://cicresearch.ca/IOTDataset/CIC_IOT_Dataset2023/}, and contains subdirectories for different applications. 
 This dataset contains 33 attacks in 7 primary classes, with an additional benign class.
-The dataset provides raw network traffic in the form of Packet CAPture (PCAP) files,
-as well as Comma Separated Value (CSVs) files (containing features extracted from raw data of packets or flows).
+The dataset provides raw network traffic in the form of WireShark Packet CAPture (PCAP) files,
+as well as Comma Separated Value (CSVs) files which contain features extracted from flows within the packet captures.
 % ^ First reference and definition of PCAP and CSV
+
 The subdirectories for the dataset contain the raw network traffic, the generated CSV files,
 examples for training a model with this data, and supplementary code and information for the tools used during the production of the data. 
 
@@ -127,9 +129,9 @@ Attacks specific to only certain types of IoT devices were executed only against
 These are grouped into 7 general classes, i.e. DDoS variations are grouped together.
 For this paper, the 33 attacks and benign traffic will be the 34 sets called "classes".
 
-The provided feature extractor (found in the "/Supplementary Materials/pcap2csv/" folder) is also used.
+We use a modified version of the provided feature extractor (found in the "/Supplementary Materials/pcap2csv/" folder) for our sliding winow approach.
 This pipeline generates CSV rows from PCAP files, extracting the features of a completed network flow.
-39 total features are produced across categories like flow-level features, TCP flag counts, IP length statistics, and protocol counts.
+39 total features are produced across categories such as flow-level features, TCP flag counts, IP length statistics, and protocol counts.
 
 This dataset offers several benefits for us.
 First, having access to the raw network data and helper functions to generate data allows us a simple way to start, test, and implement our sliding window strategy.
@@ -141,6 +143,8 @@ allowing our experimental IDS to be multipurpose and not limited to only detecti
 Third, the number of IoT devices included in the topology is large and diverse.
 This ensures our experimental IDS is representative of most IoT traffic, and can be applied to home networks.
 
+The most significant limitation of this dataset is its raw size. The complete set of packet captures is over 240 GB, which is large enough to make basic data manipulation a computational challenge.
+
 To generate training and testing data for our experiment, the pcap2csv pipeline was modified. 
 The program takes PCAP files and outputs the features in a CSV.
 To implement the sliding window, the PCAP files input to the data pipeline was split based on the selected timing window.
@@ -149,7 +153,8 @@ This helps with parallelization, but additional ensures that only packets from t
 Thus, by splitting our input by a time window, we can clip flows into parts that will not be connected to each other. 
 
 The selected value for a sliding window is a hyperparameter that can be tuned for different applications.
-For Experiment 6 with the sliding window, we tested values of 30 minutes, 15 minutes, and 5 minutes.
+We tested window sizes of 30 minutes, 15 minutes, and 5 minutes. See Experiment 6 for further details.
+% TODO: Reference experiment 6
 
 \section{Experimental Setup} \label{experiment}
 \noindent The experiments were run in a Jupyter Notebook via Visual Studio Code, and the PyTorch library was used for our model pipeline. 
@@ -158,7 +163,7 @@ A random seed of 42 was consistently used for all randomness in our data process
 We did not optimize a threshold for each model evaluation.
 Every experiment uses a 70/15/15 training/validation/testing split for the data.
 
-Experiments were run on two different hardware configurations, seen in Figure \ref{fig:training-hardware}.
+Due to time constraints and the size of the dataset, experiments were run on two different hardware configurations, seen in Figure \ref{fig:training-hardware}.
 The hardware an experiment was run on is specified in each experiment's section and in the appendix.
 
 In each experiment, data was taken in the form of CSVs, split, then used to train and test the model.
@@ -207,13 +212,14 @@ This lack of overlap made the protocol type a giveaway feature, resulting in lit
 This giveaway feature gave very strong performance which is not representative of other classes.
 To resolve this, the protocol type was removed from the training features for all future experiments.
  
+% TODO: I would maybe remove this
 This experiment was not run again after discovering the protocol type issue, but results from the overfit run can be seen in Figure \ref{fig:exp1-confmatrix}.
 
 \subsection{Experiment 2}
 \noindent To verify that this change would result in realistic output, we extended the problem to a multiclass classification problem.
 This introduced many remaining (non-DDoS) classes to the training and testing data as CSVs.
 No new CSV file or data was generated.
-The same Logistic Regression approach as Experiment 1 (Section \ref{q:bin_icmp}) was used. % TODO: do we care about referencing the experiment sections?
+The same Logistic Regression approach as Experiment 1 (Section \ref{q:bin_icmp}) was used.
 All possible benign files were still included in training, while only one file of each new class was included.
 Classes included were: benign, backdoor-malware, browserhijacking, commandinjection, ddos-http-flood, ddos-slowloris, dictionarybruteforce, dns-spoofing, recon-hostdiscovery,
 recon-osscan, recon-pingsweep, recon-portscan, sqlinjection, uploading-attack, vulnerabilityscan, and xss.
@@ -223,11 +229,12 @@ This step up in classes allowed us to become more comfortable processing the vas
 Additionally, we could use the multiclass problem to verify that our model pipeline would produce realistic results and predictions.
 Every feature aside from protocol type was included in this experiment.
 
-Blacklisting the protocol type and introducing more classes created worse performance, but the model now is functional.
-The model produced an accuracy of 43\%, with a recall of 37\% and an F1-score of 28\%.
+Removing the protocol type from the training features and adding more classes reduced performance, but produced a more functional model.
+The model produced an accuracy of 43\%, with a precision of 30\%, recall of 37\% and an F1-score of 28\%.
+
 With so many unique classes, the Logistic Regression pipeline struggles to identify the difference between malicious classes.
-Some attack classes were classified correctly, like http flood, ddos-slowloris, dns-spoofing, recon-hostdiscovery.
-Samples from the vulnerabilityscan class were often classified as sqlinjection or something else.
+Some attack classes were classified correctly; such as http flood, ddos-slowloris, dns-spoofing, and recon-hostdiscovery.
+Others were misclassified; Samples from the vulnerabilityscan class were often classified as sqlinjection or something else.
 See Figure \ref{fig:exp2-confmatrix} for the full confusion matrix.
 
 This experiment confirmed that patterns in attack data were being detected at a more realistic (albeit incredibly poor) rate,
@@ -240,7 +247,7 @@ As such, we selected our next experiment to investigate the performance of the m
 The Logistic Regression model will only classify between benign and malicious labels, rather than specific class predictions.
 This allows the model to detect malicious traffic without needing to know specifically what class or attack it is.
 In this way, the model is an anomaly detector rather than a classifier.
-The same [TODO: verify] CSVs as the previous experiment were used for training/validation/testing.
+The same CSVs as the previous experiment were used for training/validation/testing.
 
 Two changes were made to the data preprocessing for this and all future experiments.
 First, the data splits were stratified, generating training/testing/validation sets with proportional representation of classes across all three sets.
