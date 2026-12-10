@@ -24,7 +24,7 @@
 
 \begin{document}
 
-\title{CS 9833 Project: Detection of Rogue Insider Nodes in an IoT Network}
+\title{Detection of Rogue Insider Nodes in an IoT Network in real-time using Sliding Window}
 \author{James Nicholls, ECE, PhD, Brodey Miller, CS, Masters}
 
 % The paper headers
@@ -38,24 +38,19 @@
 \begin{abstract}
 Despite being widely deployed and integrated in many personal and professional environments, 
 Internet of Things (IoT) devices struggle to be secure due to their limited compute power, ease of access, and distributed nature.
-Moreover, IoT devices are common targets for hacking, creating compromised nodes inside a network which can then enact attacks without the device's owner knowing.
-Protecting these devices is thus essential for a network.
+Protecting these devices is essential for a network since they are common targets for hacking. A compromised IoT device creates a node inside a network which can enact attacks without the device owner knowing.
 We evaluate IDS strategies on IoT dataset, and investigate a sliding window for evaluation and detection in order to notify network owners of rogue nodes inside networks faster.
-[TODO: brief results]
+% TODO: brief results
 \end{abstract}}
 
 \IEEEdisplaynontitleabstractindextext
 \IEEEpeerreviewmaketitle
 % \IEEEraisesectionheading{ } <- caused issues and I didn't see it used in any of the examples for this style
-\section{Introduction}
-\IEEEPARstart{I}{ntrusion} detection is a well-researched task in Machine Learning and Cybersecurity.
-As machine learning has grown more present, classifying traffic has grown to be a promising direction alongside rule-based and anomaly-based detectors.  
-An Intrusion Detection System (IDS) is usually an off-band, listen-only device, 
-deployed inside a network alongside a network hub (switch or router). % < I hate how this sounds and it's kinda wrong
-An IDS can be centralized or distributed, each coming with unique problems \cite{benkhelifa_critical_2018}.
-Often an IDS is a single point in smaller networks, like home networks, making the IDS a central piece of the network that monitors traffic passing through to the broader network.
-Centralized IDSs are common in home networks, where numerous devices can be deployed without requiring complex management practices.
+\section{Background}\label{background}
+\IEEEPARstart{A}{n} Intrusion Detection System (IDS) is a listen-only device deployed inside a network alongside a network hub (switch or router). Modern IDS implementations employ Machine Learning (ML) alongside rule-based and anomaly-based detectors. While they can operate in a decentralized fashion, many deployments are centralized \cite{benkhelifa_critical_2018}. Centralized IDS monitors traffic passing through it to the broader network. This deployment style is common to home networks, where numerous devices can be deployed without requiring complex management practices.
 Distributed IDSs can be positioned alongside multiple nodes within a network providing broader coverage at the cost of managing multiple IDSs.
+
+% TODO: Not sure if we need to go into as much detail about decentralized IDS but I'm for it
 
 Internet of Things (IoT) devices are physical (or virtual) objects that can connect to the internet and communicate with other devices or users.
 These objects are often numerous, communicate through a wireless connection, and have no designated deployment location.
@@ -67,12 +62,18 @@ and devices they interact with while having very limited compute and power \cite
 These vast deployments and struggles for security require additional protections, either in the form of better protocols and security on devices, or external security measures like an IDS.
 Since regulating and managing best practices for devices across every produced IoT device is difficult, the viability of IDS detection is our priority.
 
+% TODO: I just placed this blurb here but we can move it elsewhere if helpful
+IDS categorizes network data into \textit{flows}, which represent a single network connection by a fixed set of features. Flows are identified by their source/destination IP addresses, ports, and protocol. 
+
+\section{Introduction} \label{intro}
 Due to the centralized nature of a home IDS, it is quite difficult to provide antivirus or IDS protection at the edge of an IoT network. 
 As a result, there is a gap in vulnerability detection on resource-constrained IoT devices \cite{zhang_iot_2014, litoussi_iot_2020}. 
 Vulnerability detection is typically run at a centralized or controller level which introduces vulnerability to DoS attacks.
 Detecting rogue devices early is vital to ensure functionality and prevent harm being done to and from IoT devices in a network.
 
-This paper is organized as follows: 
+We introduce a sliding-window approach which, when training an IDS ML system, which increases the temporal resolution of flow processing to a fixed window length. This is used as a hyperparameter in training, creating a trade-off between detection rate and detection accuracy. 
+% TODO: I'm not yet sure if there is a trade-off
+
 Section \ref{threat} describes the threat model and motivation for this work, 
 and Section \ref{method} explains our method and the gap it addresses.
 Next, Section \ref{experiment} describes how the experiments were run, and other rules followed by each experiment.
@@ -83,18 +84,18 @@ Finally, we analyze and compare our results in Section \ref{analysis} before con
 \noindent We are focused on exploring a small IoT network with a set of resource-constrained nodes and a centralized gateway. 
 These nodes can be compromised through physical or local wireless access and other known vulnerability exploits \cite{mahmoud_internet_2015, bellini_anyone_2024}. 
 % (Also that citation above is somewhat broad, we can totally look deeper into what it sources).
+% TODO: It's normal to have broad citations :P
 Alongside specific vulnerabilities, users often modify their own devices with untrusted software or hardware.
 This allows potentially secured devices to be bypassed and unintentionally compromised by internally trusted users.
 As such, we assume there is an external, undetectable actor who can compromise our devices.
 We must then detect a rogue node or attack from these compromised devices.
 
 \subsection{Scope}
-\noindent We are concerned with detecting a rogue node inside a network that we control.
-In our theoretical scenario, we have a small network with some connected IoT devices.
-One or more of the connected IoT devices have become a malicious actor without our network detecting or becoming aware of the fact.
-We want to detect and stop anomalous traffic coming from those devices.
-In other words, we are detecting if any node in our network has become a part of a botnet.
-We will not be simulating or replication a physical IoT network, nor will we be detecting or attacking on a live network.
+\noindent Our goal is to detect a rogue node inside a network that we control.
+Suppose there is a small network with some connected IoT devices.
+One or more of the connected IoT devices have become a malicious actor through some means outside of our control.
+We want to analyze the device traffic to detect any malicious behaviour.
+We will not be simulating or replicating a physical IoT network, nor will we be detecting or attacking on a live network.
 The proposed method is applied exclusively to the classification task of an IDS, focused on and motivated by these threats to IoT devices.
 
 \section{Methodology} \label{method}
@@ -105,7 +106,7 @@ As such, we propose a sliding window on packets in a preprocessing stage before 
 This sliding window creates a cutoff for traffic before it must be classified, 
 processing packets within a certain time window rather than completing and analyzing the full flow.
 
-For our experiments, we first downloaded the CICIoT-2023 dataset from the Canadian Institute for Cybersecurity (CIC) research portal.
+For our experiments, we first downloaded the CICIoT-2023 dataset from the Canadian Institute for Cybersecurity (CIC) research portal \cite{CICIoT2023}.
 Then the raw network traffic is processed, and our sliding window clips flows based on the chosen hyperparameter.
 Finally, statistically significant features are extracted from the network traffic and used to train the Logistic Regression model in a supervised manner.
 
@@ -113,9 +114,10 @@ Finally, statistically significant features are extracted from the network traff
 \noindent Our experiment uses the CICIoT-2023 dataset \cite{CICIoT2023}, focusing on the benign and DDoS-related classes.
 The dataset is hosted at \url{https://cicresearch.ca/IOTDataset/CIC_IOT_Dataset2023/}, and contains subdirectories for different applications. 
 This dataset contains 33 attacks in 7 primary classes, with an additional benign class.
-The dataset provides raw network traffic in the form of Packet CAPture (PCAP) files,
-as well as Comma Separated Value (CSVs) files (containing features extracted from raw data of packets or flows).
+The dataset provides raw network traffic in the form of WireShark Packet CAPture (PCAP) files,
+as well as Comma Separated Value (CSVs) files which contain features extracted from flows within the packet captures.
 % ^ First reference and definition of PCAP and CSV
+
 The subdirectories for the dataset contain the raw network traffic, the generated CSV files,
 examples for training a model with this data, and supplementary code and information for the tools used during the production of the data. 
 
