@@ -28,7 +28,7 @@
 \author{James Nicholls, ECE, PhD, Brodey Miller, CS, Masters}
 
 % The paper headers
-\markboth{CS 9833 ML in CyberSec,~Fall 2026}%
+\markboth{CS 9833 Machine Learning in Cybersecurity,~Fall 2026}%
 {Nicholls and Miller: Final Project}
 
 \maketitle
@@ -64,7 +64,7 @@ These devices are also deployed in a broad range of contexts,
 from general home usage (like a smart dishwasher) to industrial and safety-critical applications (like monitoring patients in a hospital).
 However, IoT devices tend to be incredibly vulnerable to attacks due to the many network layers
 and devices they interact with while having very limited compute and power \cite{albulayhi_iot_2021}.
-These vast deployments and struggles for security require additional protections, either in the form of better protocols and security on devices, or external security measures like an IDS.
+These vast deployments and struggles for security require additional protections, either in the form of better protocols and security on devices, or external security measures like an IDS \cite{kim_review_2020}.
 Since regulating and managing best practices for devices across every produced IoT device is difficult, the viability of IDS detection is our priority.
 
 Due to the centralized nature of a home IDS, it is quite difficult to provide antivirus or IDS protection at the edge of an IoT network. 
@@ -84,7 +84,7 @@ Finally, we analyze and compare our results in Section \ref{analysis} before con
 These nodes can be compromised through physical or local wireless access and other known vulnerability exploits \cite{mahmoud_internet_2015, bellini_anyone_2024}. 
 % (Also that citation above is somewhat broad, we can totally look deeper into what it sources).
 Alongside specific vulnerabilities, users often modify their own devices with untrusted software or hardware.
-This allows potentially secured devices to be bypassed and unintentionally compromised by internally trusted users.
+This allows potentially secured devices to be bypassed and unintentionally compromised by internally trusted users \cite{amiri-zarandi_federated_2023}.
 As such, we assume there is an external, undetectable actor who can compromise our devices.
 We must then detect a rogue node or attack from these compromised devices.
 
@@ -288,13 +288,15 @@ By removing some of the DDoS/DoS data rows, we can better balance the training d
 \end{itemize}
 
 \section{Analysis} \label{analysis}
-\noindent The CICIoT paper \cite{CICIoT2023} provides baseline comparisons across several models.
+\noindent The CICIoT-2023 paper \cite{CICIoT2023} provides baseline comparisons across several models.
 These results are split into three cases, which display each model's performance across 2, 8, and 34 unique classes using an 80/20 train/test split.
 Though not identical to our context, these results are still a classification on the same data as ours. 
 This allows us to reasonably compare our results against and see if a model's performance significantly differs.
 
+[TODO: actually analyze the data]
+
 It is worth noting that varying the time window potentially allows more realistic applications in a live environment.
-The basic classifier (and CSV generation method) from CICIoT2023 assumes a complete and finished flow, so detection occurs after a connection closes.
+The basic classifier (and CSV generation method) from CICIoT-2023 assumes a complete and finished flow, so detection occurs after a connection closes.
 Using smaller time windows slices flows into pieces, removing the completed view from the IDS's perspective.
 This, in theory, allows for a more realistic evaluation of a system, and can allow threats to be detected sooner.
 A quicker response means automated or manual interventions can be activated, preventing damages to the network or node.
@@ -302,30 +304,47 @@ A quicker response means automated or manual interventions can be activated, pre
 \subsection{Limitations}
 \noindent As a small-scope course project, there are numerous limitations that come with these results.
 
-\begin{itemize}
-  \item Limited compute
-  \item Large datasets, limited storage and processing power/time
-  \item Etc
-\end{itemize}
+The machines used for training were personal-use machines. 
+Though these machines contained some powerful equipment, they are nowhere near as efficient as a proper lab could supply.
+The parallelized splitting and training allowed those machines to be maximally utilized, but training and splitting times were still large. 
+As such, our compute was quite limited for our context, and the provided training times reflect that.
 
 The dataset used is incredibly large (244 GB) when in raw PCAP format.
 We had to reduce the magnitude of this dataset to reasonably and efficiently run experiments.
-Since every time a new sliding window size is selected, a new CSV dataset (around 8 GB) needs to be generated, our concerns prevented us from consistently using the full dataset.
+Since every time a new sliding window size is selected a new CSV dataset (around 8 GB) needs to be generated,
+we were unable to consistently use the full dataset.
 Storage space and training time are quite limited on our devices, despite having access to reasonably powerful personal use machines.
+This significantly influences our class choices for experiments and made testing incremental sliding windows difficult.
+A more resource-rich experiment could be run that can create a more fine-grained view of the model's performance across different sliding windows. 
 
 \subsection{Research Extensions}
-\noindent There are many directions these results and ideas can be taken.
-\begin{itemize}
-  \item What if the botnet then varies its attack volume to escape the time window that we are detecting?
-  \item I wonder if sliding window may result in better or worse performance under real time DoS attacks? (I.e. memory overflow, reconstruction time, detection time being slower, etc.)
-  \item We are considering Few-shot learning since it works with very few samples.
-\end{itemize}
+\noindent There are many directions these results and ideas can be expanded upon.
 
+First, what if the attacker varies their attack or volume to escape the time window that we are detecting?
+In security, it is best practice to assume that defenses are known, rather than obfuscating defenses as a security measure.
+As such, our sliding window approach and value are known by any attacker.
+The timings can potentially be exploited by fragmenting attack flows across the window's edge.
+If a complicated attack is fragmented and split across a window's edge, it may prevent the IDS from detecting it as an attack.
+Other forms of attack may be possible as well.
+With a Dos or DDoS attack, an attacker can attempt to time the volume of packets they send to cause outages without flagging the IDS.
+
+Second, what real-time benefits (or downsides) does the sliding window method offer?
+This paper does not deal with testing this method practically.
+However, the theory is designed to help real-time performance.
+An IDS that must process entire flows may suffer from memory overflow, reconstruction time, and a slower detection time.
+It is thus an open question if the sliding window approach helps negate any of these potential weaknesses.
+The sliding window was specifically built with DoS or DDoS-class attacks in mind, as they are a frequent part of rogue insider nodes.
+However, the performance of this method under those attacks is not validated.
+Additionally, this method is not compared against other IDS approaches or methods, and is thus mostly a machine learning experiment.
+
+Finally, could other machine learning models or strategies improve this method?
+A large subfield of network classification for IDSs is the application of few-shot learning into models \cite{du_few-shot_2024, xu_method_2020}.
+This strategy requires relatively few samples of new attack classes (compared to the number of samples for base classes) to detect and classify said classes.
+Work is being done to improve the performance of these models, and prevent them from forgetting previously learned classes through new training sessions. 
+As such, incorporating the few-shot learning strategy may be beneficial to reduce retraining time and detect further threats.
 
 \section{Conclusion} \label{conclusion}
 \noindent The conclusion goes here. 
-
-
 
 \bibliographystyle{IEEEtran}
 \bibliography{cs9833-project-final-report}
