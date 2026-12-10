@@ -129,7 +129,7 @@ Attacks specific to only certain types of IoT devices were executed only against
 These are grouped into 7 general classes, i.e. DDoS variations are grouped together.
 For this paper, the 33 attacks and benign traffic will be the 34 sets called "classes".
 
-We use a modified version of the provided feature extractor (found in the "/Supplementary Materials/pcap2csv/" folder) for our sliding winow approach.
+We use a modified version of the provided feature extractor (originally found in the "/Supplementary Materials/pcap2csv/" folder) for our sliding window approach.
 This pipeline generates CSV rows from PCAP files, extracting the features of a completed network flow.
 39 total features are produced across categories such as flow-level features, TCP flag counts, IP length statistics, and protocol counts.
 
@@ -143,7 +143,9 @@ allowing our experimental IDS to be multipurpose and not limited to only detecti
 Third, the number of IoT devices included in the topology is large and diverse.
 This ensures our experimental IDS is representative of most IoT traffic, and can be applied to home networks.
 
-The most significant limitation of this dataset is its raw size. The complete set of packet captures is over 240 GB, which is large enough to make basic data manipulation a computational challenge.
+The most significant limitation of this dataset is its raw size. 
+The complete set of packet captures is over 240 GB, which is large enough to make basic data manipulation a computational challenge.
+This poses a challenge for methods that manipulate the dataset in some way, which the provided CSVs cannot prevent.
 
 To generate training and testing data for our experiment, the pcap2csv pipeline was modified. 
 The program takes PCAP files and outputs the features in a CSV.
@@ -153,7 +155,7 @@ This helps with parallelization, but additional ensures that only packets from t
 Thus, by splitting our input by a time window, we can clip flows into parts that will not be connected to each other. 
 
 The selected value for a sliding window is a hyperparameter that can be tuned for different applications.
-We tested window sizes of 30 minutes, 15 minutes, and 5 minutes. See Experiment 6 for further details.
+We tested window sizes of 30 minutes, 15 minutes, and 5 minutes. See Experiment 6 (Section \ref{exp:slide-win}) for further details.
 % TODO: Reference experiment 6
 
 \section{Experimental Setup} \label{experiment}
@@ -198,7 +200,7 @@ and several runs with the sliding window.
 
 Confusion matrices, learning curves, training time, accuracy, precision, recall, and f1-scores are available for every experiment in the Appendices. 
 
-\subsection{Experiment 1} \label{q:bin_icmp}
+\subsection{Experiment 1} \label{exp:bin_icmp}
 \noindent The first experiment was running our base Logistic Regression model on two classes: benign and DDoS-ICMP-flood.
 This reduced dataset included every PCAP file from both the benign and DDoS-ICMP-flood classes, making a total of 31 files and X rows of training data.
 This results in a simple binary classifier with an "attack" class which only contains one type of attack.
@@ -219,7 +221,7 @@ This experiment was not run again after discovering the protocol type issue, but
 \noindent To verify that this change would result in realistic output, we extended the problem to a multiclass classification problem.
 This introduced many remaining (non-DDoS) classes to the training and testing data as CSVs.
 No new CSV file or data was generated.
-The same Logistic Regression approach as Experiment 1 (Section \ref{q:bin_icmp}) was used.
+The same Logistic Regression approach as Experiment 1 (Section \ref{exp:bin_icmp}) was used.
 All possible benign files were still included in training, while only one file of each new class was included.
 Classes included were: benign, backdoor-malware, browserhijacking, commandinjection, ddos-http-flood, ddos-slowloris, dictionarybruteforce, dns-spoofing, recon-hostdiscovery,
 recon-osscan, recon-pingsweep, recon-portscan, sqlinjection, uploading-attack, vulnerabilityscan, and xss.
@@ -267,7 +269,7 @@ As such, this experiment is run on the full CICIoT-2023 dataset.
 This model's metrics improved dramatically, but exclusively due to the imbalanced data size of the classes.
 Precision is the most important metric to notice, as the 98\% accuracy hides a 75\% precision.
 Benign traffic is almost perfectly let through, but so is some malicious traffic.
-More technical attacks like DNS spoofing, MITM, XSS, SQL injection go uncaught.
+More technical attacks like DNS spoofing, MITM, XSS, SQL injection go nearly uncaught.
 In stark contrast, attacks with an incredibly high number of samples like DOS/DDoS are handled incredibly well.
 The problem here is the training sample sizes from incorporating the entire dataset.
 Though the classes are stratified for training and testing, the number of samples from DoS-related attacks is much higher than any other class.
@@ -284,8 +286,8 @@ To achieve this, the dataset is balanced and dramatically reduced in size.
 By removing some of the DDoS/DoS data rows, we can better balance the training data to prevent the model from overfitting as a DDoS detector.
 
 
-\subsection{Experiment 6} % TODO: James
-\noindent Our final experiment incorporates the sliding window in N different sizes.
+\subsection{Experiment 6} \label{exp:slide-win} % TODO: James
+\noindent Our final experiment incorporates the sliding window in 3 different sizes.
 
 \begin{itemize}
   \item 30 minutes
@@ -496,8 +498,39 @@ System memory usage: ~65 GB
 \end{figure}
 
 \section{Experiment 5}
+\noindent 
+Training: accuracy=0.861799, macro precision=0.771601, macro recall=0.911160, f1-score=0.806562
+Validation: accuracy=0.861933, macro precision=0.771752, macro recall=0.911365, f1-score=0.806741
+Testing: accuracy=0.861698, macro precision=0.771496, macro recall=0.911041, f1-score=0.806438
+Best checkpoint: epoch 21
+
 \subsection{Learning Curves}
+\begin{figure}[!t]
+  \centering
+  \includegraphics[width=0.45\textwidth]{img/exp5curv.png}
+  \caption{Learning curves for experiment 5}
+  \label{fig:exp5-learncurves}
+\end{figure}
 
 \subsection{Confusion matrices}
+\begin{figure}[!t]
+  \centering
+  \includegraphics[width=0.45\textwidth]{img/exp5conv-train.png}
+  \caption{Training confusion matrix for experiment 5}
+  \label{fig:exp5-confmatrix-train}
+\end{figure}
+\begin{figure}[!t]
+  \centering
+  \includegraphics[width=0.45\textwidth]{img/exp5conv-val.png}
+  \caption{Validation confusion matrix for experiment 5}
+  \label{fig:exp5-confmatrix-val}
+\end{figure}
+\begin{figure}[!t]
+  \centering
+  \includegraphics[width=0.45\textwidth]{img/exp5conv-test.png}
+  \caption{Testing confusion matrix for experiment 5}
+  \label{fig:exp5-confmatrix-test}
+\end{figure}
+
 
 \end{document}
