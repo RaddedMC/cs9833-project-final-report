@@ -3,6 +3,7 @@
 \usepackage{xurl}
 \usepackage{hyperref} % Can be removed easily
 \usepackage{graphicx}
+\usepackage[caption=false,font=normalsize,labelfont=sf,textfont=sf]{subfig}
 \usepackage{pdflscape}
 
 \ifCLASSOPTIONcompsoc
@@ -35,7 +36,12 @@
 % Abstract
 \IEEEtitleabstractindextext{
 \begin{abstract}
-The abstract goes here.
+Despite being widely deployed and integrated in many personal and professional environments, 
+Internet of Things (IoT) devices struggle to be secure due to their limited compute power, ease of access, and distributed nature.
+Moreover, IoT devices are common targets for hacking, creating compromised nodes inside a network which can then enact attacks without the device's owner knowing.
+Protecting these devices is thus essential for a network.
+We evaluate IDS strategies on IoT dataset, and investigate a sliding window for evaluation and detection in order to notify network owners of rogue nodes inside networks faster.
+[TODO: brief results]
 \end{abstract}}
 
 \IEEEdisplaynontitleabstractindextext
@@ -43,17 +49,27 @@ The abstract goes here.
 % \IEEEraisesectionheading{ } <- caused issues and I didn't see it used in any of the examples for this style
 \section{Introduction}
 \IEEEPARstart{I}{ntrusion} detection is a well-researched task in Machine Learning and Cybersecurity.
-[More background on why -- cite our claim that IDS is well researched, mention the centralized nature?]
-An Intrusion Detection System (IDS) is usually an off-band, listen-only device (SOURCE?), 
+As machine learning has grown more present, classifying traffic has grown to be a promising direction alongside rule-based and anomaly-based detectors.  
+An Intrusion Detection System (IDS) is usually an off-band, listen-only device, 
 deployed inside a network alongside a network hub (switch or router). % < I hate how this sounds and it's kinda wrong
+An IDS can be centralized or distributed, each coming with unique problems \cite{benkhelifa_critical_2018}.
+Often an IDS is a single point in smaller networks, like home networks, making the IDS a central piece of the network that monitors traffic passing through to the broader network.
+Centralized IDSs are common in home networks, where numerous devices can be deployed without requiring complex management practices.
+Distributed IDSs can be positioned alongside multiple nodes within a network providing broader coverage at the cost of managing multiple IDSs.
 
 Internet of Things (IoT) devices are physical (or virtual) objects that can connect to the internet and communicate with other devices or users.
 These objects are often numerous, communicate through a wireless connection, and have no designated deployment location.
-IoT devices are thus often at the "edge" of a network, being the furthest and last destination on a network map. % Again, wrong terminology
+IoT devices are thus often at the edge of a network, being the furthest and last destination for traffic in the network.
+These devices are also deployed in a broad range of contexts, 
+from general home usage (like a smart dishwasher) to industrial and safety-critical applications (like monitoring patients in a hospital).
+However, IoT devices tend to be incredibly vulnerable to attacks due to the many network layers
+and devices they interact with while having very limited compute and power \cite{albulayhi_iot_2021}.
+These vast deployments and struggles for security require additional protections, either in the form of better protocols and security on devices, or external security measures like an IDS.
+Since regulating and managing best practices for devices across every produced IoT device is difficult, the viability of IDS detection is our priority.
 
-Due to the centralized nature of an IDS, it is quite difficult to provide antivirus or IDS protection at the edge of an IoT network. 
+Due to the centralized nature of a home IDS, it is quite difficult to provide antivirus or IDS protection at the edge of an IoT network. 
 As a result, there is a gap in vulnerability detection on resource-constrained IoT devices \cite{zhang_iot_2014, litoussi_iot_2020}. 
-Vulnerability detection is typically run at a centralized or controller level which introduces vulnerability to DoS attacks \cite{albulayhi_iot_2021}.
+Vulnerability detection is typically run at a centralized or controller level which introduces vulnerability to DoS attacks.
 Detecting rogue devices early is vital to ensure functionality and prevent harm being done to and from IoT devices in a network.
 
 This paper is organized as follows: 
@@ -61,13 +77,14 @@ This paper is organized as follows:
 Section \ref{threat} is something
 Section \ref{method} does
 Section \ref{experiment} describes
+Section \ref{results} is the results of our 6 experiments throughout the term.
+Finally, we analyze and compare our results in Section \ref{analysis} before concluding in Section \ref{conclusion}.
 
 \section{Threat Model} \label{threat}
 \noindent We are focused on exploring a small IoT network with a set of resource-constrained nodes and a centralized gateway. 
 These nodes can be compromised through physical or local wireless access and other known vulnerability exploits \cite{mahmoud_internet_2015, bellini_anyone_2024}. 
 % (Also that citation above is somewhat broad, we can totally look deeper into what it sources).
 Alongside specific vulnerabilities, users often modify their own devices with untrusted software or hardware.
-[TODO IF POSSIBLE: car movie hacking example]
 This allows potentially secured devices to be bypassed and unintentionally compromised by internally trusted users.
 As such, we assume there is an external, undetectable actor who can compromise our devices.
 We must then detect a rogue node or attack from these compromised devices.
@@ -78,15 +95,19 @@ In our theoretical scenario, we have a small network with some connected IoT dev
 One or more of the connected IoT devices have become a malicious actor without our network detecting or becoming aware of the fact.
 We want to detect and stop anomalous traffic coming from those devices.
 In other words, we are detecting if any node in our network has become a part of a botnet.
-% To keep the experiment reasonable for this course and our constraints, we are only focusing on DDoS-class attacks.
 We will not be simulating or replication a physical IoT network, nor will we be detecting or attacking on a live network.
-The proposed method is applied exclusively to the classification task, focused on and motivated by these threats to IoT devices.
+The proposed method is applied exclusively to the classification task of an IDS, focused on and motivated by these threats to IoT devices.
 
 \section{Methodology} \label{method}
-\noindent Our classification \dots
-We first downloaded the CICIoT-2023 dataset from the Canadian Institute for Cybersecurity (CIC) research portal.
+\noindent Our classification question relates to the speed of response for a compromised IoT devices.
+Real-time detection of threats is difficult, and much classification research is done on a completed flow rather than live network traffic.
+Though we will not be simulating live traffic, simulating IDS performance on incomplete traffic can offer insight into real performance metrics.
+As such, we propose a sliding window on packets in a preprocessing stage before training and testing a classifier.
+This sliding window creates a cutoff for traffic before it must be classified, 
+processing packets within a certain time window rather than completing and analyzing the full flow.
+
+For our experiments, we first downloaded the CICIoT-2023 dataset from the Canadian Institute for Cybersecurity (CIC) research portal.
 Then the raw network traffic is processed, and our sliding window clips flows based on the chosen hyperparameter.
-% More detail about sliding window? It is our main contribution, after all
 Finally, statistically significant features are extracted from the network traffic and used to train the Logistic Regression model in a supervised manner.
 
 \subsection{Data}
@@ -99,13 +120,38 @@ as well as Comma Separated Value (CSVs) files (containing features extracted fro
 The subdirectories for the dataset contain the raw network traffic, the generated CSV files,
 examples for training a model with this data, and supplementary code and information for the tools used during the production of the data. 
 
-[TODO: describe how the data was collected; mention why we selected this one (much IoT, devices as attackers, etc)]
+The data was collected with 105 IoT devices, with data captures through the topology's monitoring ports using wireshark.
+Benign data was collected over a 16-hour period, and attack data was collected during the execution of that attack.
+Attacks specific to only certain types of IoT devices were executed only against those devices 
+(e.g. DDoS attacks targeted all devices, web-based attacks only targeted devices which support web applications).
+33 unique attack types are included, creating 34 total unique sets when benign traffic is included.
+These are grouped into 7 general classes, i.e. DDoS variations are grouped together.
+For this paper, the 33 attacks and benign traffic will be the 34 sets called "classes".
 
-To generate training and testing data for our experiment, the pcap2csv pipeline (found in the "pcap2csv" folder) was modified. 
+The provided feature extractor (found in the "pcap2csv" folder) is also used.
+This pipeline generates CSV rows from PCAP files, extracting the features of a completed network flow.
+39 total features are produced across categories like flow-level features, TCP flag counts, IP length statistics, and protocol counts.
+
+This dataset offers several benefits for us.
+First, having access to the raw network data and helper functions to generate data allows us a simple way to start, test, and implement our sliding window strategy.
+We can also compare our results with the original paper's with some confidence, as the features used are generated the same way.
+Second, the dataset includes simulated IoT devices as bother attackers and victims.
+This means we can investigate the possibility of detecting an internal rogue node without simulating, generating, or manipulating network traffic ourselves.
+The variety of included attacks also allows detection of both the IoT attacker and more general attacks against IoT devices, 
+allowing our experimental IDS to be multipurpose and not limited to only detecting IoT attackers.
+Third, the number of IoT devices included in the topology is large and diverse.
+This ensures our experimental IDS is representative of most IoT traffic.
+[TODO: one more line, feels wrong to end there]
+
+To generate training and testing data for our experiment, the pcap2csv pipeline was modified. 
 The program takes PCAP files and outputs the features in a CSV.
-Our primary modification was in the file \text{Feature\_extractor.py} to introduce a sliding window into the CSV generation, separating flows into smaller rows with less time-series information.
+To implement the sliding window, the PCAP files input to the data pipeline was split based on the selected timing window.
+Due to the pipeline's implementation, the input file directly creates an output file.
+This helps with parallelization, but additional ensures that only packets from the currently opened file are used for the output.
+Thus, by splitting our input by a time window, we can clip flows into parts that will not be connected to each other. 
 
-The selected value for a sliding window is a form of hyperparameter tuning,
+The selected value for a sliding window is a hyperparameter that can be tuned for different applications.
+For Experiment 6 with the sliding window, we tested values of 30 minutes, Y, and Z.
 
 \section{Experimental Setup} \label{experiment}
 \noindent 
@@ -116,8 +162,26 @@ Working on just a probabilistic detector: ((Do we want to tune the threshold as 
   \item Probability \textless 0.5 lean to 0 (benign).
 \end{itemize}
 
-The experiments were run in a Jupyter Notebook via VSCode, and the PyTorch library was used for our model pipeline. 
+The experiments were run in a Jupyter Notebook via Visual Studio Code, and the PyTorch library was used for our model pipeline. 
+Across all experiments, training had early stop patience and minimum loss to reduce overfitting and training time.
+A random seed of 42 was consistently used for all randomness.
 We did not optimize a threshold for each model evaluation.
+
+Experiments were run on two different hardware configurations, seen in Figure \ref{fig:training-hardware}.
+The hardware an experiment was run on is specified in each experiment's section.
+
+\begin{figure*}[!t]
+\centering
+\subfloat[]{\includegraphics[width=0.42\textwidth]{img/hydrooptiq.jpg}%
+\label{fig:hydro-optiq}}
+\hfil
+\subfloat[]{\includegraphics[width=0.42\textwidth]{img/eagleserv.jpg}%
+\label{fig:eagle-serv}}
+\caption{The two computers used for training.
+(a) HydroOptiq, desktop workstation [Ryzen 5 5600, 32 GB RAM, RTX 3070 (8 GB VRAM)].
+(b) EagleServ, lab primary server [Dual Opteron 6376, 128 GB RAM, 4x GTX 1080 (8x4 GB VRAM)].}
+\label{fig:training-hardware}
+\end{figure*}
 
 \subsection{Logistic Regression}
 \noindent We chose Logistic Regression for our model as it was simple to implement and the most familiar model to us for this task.
@@ -125,18 +189,12 @@ Logistic Regression is also a commonly used model for network classification \ci
 This gives us a simple and trustworthy external baseline to compare against.
 Since our optimization primarily is in the data preprocessing step, we can determine if and how our method affects this model.
 
-[TODO: Mention what features we used/whitelisted in training/testing]
-
-We conducted five experiments to view the progress of our model in stages as we grew more familiar with the dataset and our proposed method.
+\section{Results} \label{results}
+\noindent We conducted five experiments to view the progress of our model in stages as we grew more familiar with the dataset and our proposed method.
 These experiments were an initial binary classifier, a multiclass classifier, 
 a binary predictor based on many training classes, a binary predictor with the full dataset,
 and several runs with the sliding window.
 
-\section{Results} \label{results}
-\noindent asdf
-
-You can train an ML model which finetunes the hyperparameter of which resolution (time) window gets the best result  
-This way we can achieve the best inference.
 Every experiment uses a 70/15/15 training/validation/testing split.
 Confusion matrices, learning curves, training time, accuracy, precision, recall, and f1-scores are available for every experiment in the Appendices. 
 
@@ -145,21 +203,22 @@ Confusion matrices, learning curves, training time, accuracy, precision, recall,
 This reduced dataset included every PCAP file from both the benign and DDoS-ICMP-flood classes, making a total of 31 files and X rows of training data.
 This results in a simple binary classifier with an "attack" class which only contains one type of attack.
 
+To test the implementation of the detector we first worked on a reduced dataset, using only the first (unnumbered) CSV from the benign and DDoS-ICMP classes.
 Our first run of this classification model ran into overfitting and near perfect accuracy,
 converging to 99\% across all metrics within 5 epochs at a learning rate of 0.001.
 This was due to the protocol type for our training classes of Benign and ICMP Flood.
-To test the implementation of the detector we first worked on a reduced dataset, using only the first (unnumbered) CSV from the benign and DDoS-ICMP classes.
 All benign traffic for the selected CSV had a type of 6 or 17 (TCP or UDP), while all ICMP traffic had a type of 1 (ICMP).
 This lack of overlap made the protocol type a giveaway feature, resulting in little legitimate learning for our model.
 This giveaway feature gave very strong performance which is not representative of other classes.
 To resolve this, the protocol type was removed from the training features for experiments 1 through 4.
-
+ 
 This experiment was not run again after discovering the protocol type issue, but results from the overfit run can be seen in Figure \ref{fig:exp1-confmatrix}.
 
 \subsection{Experiment 2}
 \noindent To verify that this change would be correct realistic results, we extended the problem to a multiclass classification problem.
-This introduced many remaining (non-DDoS) classes to the training and testing data.
-The same Logistic Regression approach as Experiment 1 (Section \ref{q:bin_icmp}) was used.
+This introduced many remaining (non-DDoS) classes to the training and testing data as CSVs.
+No new CSVs or data was generated.
+The same Logistic Regression approach as Experiment 1 (Section \ref{q:bin_icmp}) was used. % TODO: do we care about referencing the experiment sections?
 All possible benign files were still included in training, while only one file of each new class was included.
 Classes included were: benign, backdoor-malware, browserhijacking, commandinjection, ddos-http-flood, ddos-slowloris, dictionarybruteforce, dns-spoofing, recon-hostdiscovery,
 recon-osscan, recon-pingsweep, recon-portscan, sqlinjection, uploading-attack, vulnerabilityscan, and xss.
@@ -218,12 +277,20 @@ Only one sample of an XXS attack is predicted as malicious, resulting in a 99\% 
 and practice data management to reduce the scale and complexity of the sliding window problem.
 With the high performance for DoS and DDoS-like attacks in Experiment 4, the performance of the other attack types should be improved. 
 To achieve this, the dataset is balanced and dramatically reduced in size. 
-By removing some of the DDoS/DoS data rows, [TODO].
+By removing some of the DDoS/DoS data rows, we can better balance the training data to prevent the model from overfitting as a DDoS detector.
+
 
 \subsection{Experiment 6}
-\noindent 
+\noindent Our final experiment incorporates the sliding window in N different sizes.
 
-\section{Analysis}
+\begin{itemize}
+  \item 30 minutes
+  \item Y
+  \item Z
+  \item We will compare this to experiment 5, as that has the full flows
+\end{itemize}
+
+\section{Analysis} \label{analysis}
 \noindent The CICIoT paper \cite{CICIoT2023} provides baseline comparisons across several models.
 These results are split into three cases, which display each model's performance across 2, 8, and 34 unique classes using an 80/20 train/test split.
 Though not identical to our context, these results are still a classification on the same data as ours. 
@@ -258,8 +325,8 @@ Storage space and training time are quite limited on our devices, despite having
 \end{itemize}
 
 
-\section{Conclusion}
-\noindent The conclusion goes here.
+\section{Conclusion} \label{conclusion}
+\noindent The conclusion goes here. 
 
 
 
@@ -273,6 +340,17 @@ Storage space and training time are quite limited on our devices, despite having
 Instructions to run the code are found in the repository.
 
 \section{Experiment 1}
+\noindent In experiment 1, across Training/Validation/Testing splits:
+[TODO: make this a table]
+\begin{itemize}
+  \item 99.99\% Accuracy
+  \item 99.99\% Precision
+  \item 99.99\% Recall
+  \item 99.99\% F1-score
+\end{itemize}
+
+The experiment had a training time 39s (1 epoch) on HydroOptiq, and used 6.2 GB of system memory usage.
+
 \subsection{Confusion matrix}
 \begin{figure}[h]
   \centering
@@ -282,6 +360,20 @@ Instructions to run the code are found in the repository.
 \end{figure}
 
 \section{Experiment 2}
+\noindent In experiment 2, on the Training split:
+\begin{itemize}
+  \item 42\% Accuracy
+  \item 30\% Precision
+  \item 37\% Recall
+  \item 27\% F1-score
+\end{itemize}
+
+Train: 42% Acc, 30% Prec, 37% recall, 27% F1-score​
+
+Val: 47% Acc, 30% Prec, 38% recall, 27% F1-score​
+
+Test: 43% Acc, 32% Prec, 37% recall, 28% F1-score​
+
 \subsection{Learning Curves}
 \begin{figure}[!t]
   \centering
@@ -301,6 +393,17 @@ Instructions to run the code are found in the repository.
 \end{landscape}
 
 \section{Experiment 3}
+\noindent 
+Train: 78% Acc, 78% Prec, 78% recall, 78% F1-score​
+
+Val: 78% Acc, 78% Prec, 78% recall, 78% F1-score​
+
+Test: 78% Acc, 78% Prec, 78% recall, 78% F1-score​
+
+Train time (hydrooptiq): 11m26s (50 epochs)
+
+System memory usage: 3.4 GB
+
 \subsection{Learning Curves}
 \begin{figure}[!t]
   \centering
@@ -329,9 +432,17 @@ Instructions to run the code are found in the repository.
   \label{fig:exp3-confmatrix-test}
 \end{figure}
 
-\pagebreak
-% TODO: This label is appearing on the wrong page
 \section{Experiment 4}
+\noindent 
+Train: 98% Acc, 75% Prec, 99% recall, 83% F1-score​
+
+Val: 98% Acc, 75% Prec, 98% recall, 83% F1-score​
+
+Test: 98% Acc, 75% Prec, 99% recall, 83% F1-score​
+Train time (eagleserv): ~4.5h (19 epochs)
+
+System memory usage: ~65 GB
+% TODO: This label is appearing on the wrong page
 \subsection{Learning Curves}
 \begin{figure}[!t]
   \centering
