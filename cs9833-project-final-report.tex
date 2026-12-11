@@ -40,17 +40,20 @@ Despite being widely deployed and integrated in many personal and professional e
 Internet of Things (IoT) devices struggle to be secure due to their limited compute power, ease of access, and distributed nature.
 Protecting these devices is essential for a network since they are common targets for hacking. A compromised IoT device creates a node inside a network which can enact attacks without the device owner knowing.
 We evaluate IDS strategies on IoT dataset, and investigate a sliding window for evaluation and detection in order to notify network owners of rogue nodes inside networks faster.
-% TODO: brief results
+We find that the sliding window method can provide marginal gains over our baseline, though the reason and broader usefulness remain in question.
 \end{abstract}}
 
 \IEEEdisplaynontitleabstractindextext
 \IEEEpeerreviewmaketitle
-% \IEEEraisesectionheading{ } <- caused issues and I didn't see it used in any of the examples for this style
 \section{Background}\label{background}
-\IEEEPARstart{A}{n} Intrusion Detection System (IDS) is a listen-only device deployed inside a network alongside a network hub (switch or router). Modern IDS implementations employ Machine Learning (ML) alongside rule-based and anomaly-based detectors. While they can operate in a decentralized fashion, many deployments are centralized \cite{benkhelifa_critical_2018}. Centralized IDS monitors traffic passing through it to the broader network. This deployment style is common to home networks, where numerous devices can be deployed without requiring complex management practices.
+\IEEEPARstart{A}{n} Intrusion Detection System (IDS) is a listen-only device deployed inside a network alongside a network hub (switch or router).
+Modern IDS implementations employ Machine Learning (ML) alongside rule-based and anomaly-based detectors.
+While they can operate in a decentralized fashion, many deployments are centralized \cite{benkhelifa_critical_2018}.
+IDSs often categorize network data into \textit{flows}, which represent a single network connection by a fixed set of features. 
+Flows are identified by their source/destination IP addresses, ports, and protocol. 
+Centralized IDS monitors traffic passing through it to the broader network.
+This deployment style is common to home networks, where numerous devices can be deployed without requiring complex management practices.
 Distributed IDSs can be positioned alongside multiple nodes within a network providing broader coverage at the cost of managing multiple IDSs.
-
-% TODO: Not sure if we need to go into as much detail about decentralized IDS but I'm for it
 
 Internet of Things (IoT) devices are physical (or virtual) objects that can connect to the internet and communicate with other devices or users.
 These objects are often numerous, communicate through a wireless connection, and have no designated deployment location.
@@ -59,12 +62,9 @@ These devices are also deployed in a broad range of contexts,
 from general home usage (like a smart dishwasher) to industrial and safety-critical applications (like monitoring patients in a hospital).
 However, IoT devices tend to be incredibly vulnerable to attacks due to the many network layers
 and devices they interact with while having very limited compute and power \cite{albulayhi_iot_2021}.
-These vast deployments and struggles for security require additional protections, either in the form of better protocols and security on devices, or external security measures like an IDS \cite{kim_review_2020}.
+These vast deployments and struggles for security require additional protections,
+either in the form of better protocols and security on devices, or external security measures like an IDS \cite{kim_review_2020}.
 Since regulating and managing best practices for devices across every produced IoT device is difficult, the viability of IDS detection is our priority.
-
-% TODO: I just placed this blurb here but we can move it elsewhere if helpful
-IDS categorizes network data into \textit{flows}, which represent a single network connection by a fixed set of features. 
-Flows are identified by their source/destination IP addresses, ports, and protocol. 
 
 \section{Introduction} \label{intro}
 Due to the centralized nature of a home IDS, it is quite difficult to provide antivirus or IDS protection at the edge of an IoT network. 
@@ -79,14 +79,12 @@ This is used as a hyperparameter in training, creating a trade-off between detec
 Section \ref{threat} describes the threat model and motivation for this work, 
 and Section \ref{method} explains our method and the gap it addresses.
 Next, Section \ref{experiment} describes how the experiments were run, and other rules followed by each experiment.
-Section \ref{results} is the results of our 6 experiments throughout the term.
+Section \ref{results} displays the results of our 6 experiments throughout the term.
 Finally, we analyze and compare our results in Section \ref{analysis} before concluding in Section \ref{conclusion}.
 
 \section{Threat Model} \label{threat}
 \noindent We are focused on exploring a small IoT network with a set of resource-constrained nodes and a centralized gateway. 
 These nodes can be compromised through physical or local wireless access and other known vulnerability exploits \cite{mahmoud_internet_2015, bellini_anyone_2024}. 
-% (Also that citation above is somewhat broad, we can totally look deeper into what it sources).
-% TODO: It's normal to have broad citations :P
 Alongside specific vulnerabilities, users often modify their own devices with untrusted software or hardware.
 This allows potentially secured devices to be bypassed and unintentionally compromised by internally trusted users \cite{amiri-zarandi_federated_2023}.
 As such, we assume there is an external, undetectable actor who can compromise our devices.
@@ -158,7 +156,6 @@ Thus, by splitting our input by a time window, we can clip flows into parts that
 
 The selected value for a sliding window is a hyperparameter that can be tuned for different applications.
 We tested window sizes of 30 minutes, 15 minutes, and 5 minutes. See Experiment 6 (Section \ref{exp:slide-win}) for further details.
-% TODO: Reference experiment 6
 
 \section{Experimental Setup} \label{experiment}
 \noindent The experiments were run in a Jupyter Notebook via Visual Studio Code, and the PyTorch library was used for our model pipeline. 
@@ -204,7 +201,7 @@ Confusion matrices, learning curves, training time, accuracy, precision, recall,
 
 \subsection{Experiment 1} \label{exp:bin_icmp}
 \noindent The first experiment was running our base Logistic Regression model on two classes: benign and DDoS-ICMP-flood.
-This reduced dataset included every PCAP file from both the benign and DDoS-ICMP-flood classes, making a total of 31 files and X rows of training data.
+This reduced dataset included every PCAP file from both the benign and DDoS-ICMP-flood classes, making a total of 31 files of training data.
 This results in a simple binary classifier with an "attack" class which only contains one type of attack.
 
 To test the implementation of the detector we first worked on a reduced dataset, using every CSV from both the benign (0-3) and DDoS-ICMP (0-26) classes.
@@ -215,9 +212,6 @@ All benign traffic for the selected CSV had a type of 6 or 17 (TCP or UDP), whil
 This lack of overlap made the protocol type a giveaway feature, resulting in little legitimate learning for our model.
 This giveaway feature gave very strong performance which is not representative of other classes.
 To resolve this, the protocol type was removed from the training features for all future experiments.
- 
-% TODO: I would maybe remove this
-% This experiment was not run again after discovering the protocol type issue, but results from the overfit run can be seen in Figure \ref{fig:exp1-confmatrix}.
 
 \subsection{Experiment 2}
 \noindent To verify that this change would result in realistic output, we extended the problem to a multiclass classification problem.
@@ -227,7 +221,7 @@ The same Logistic Regression approach as Experiment 1 (Section \ref{exp:bin_icmp
 All possible benign files were still included in training, while only one file of each new class was included.
 Classes included were: benign, backdoor-malware, browserhijacking, commandinjection, ddos-http-flood, ddos-slowloris, dictionarybruteforce, dns-spoofing, recon-hostdiscovery,
 recon-osscan, recon-pingsweep, recon-portscan, sqlinjection, uploading-attack, vulnerabilityscan, and xss.
-The exact CSVs used can be viewed in the code repository, linked in Appendix \ref{code-repo}
+The exact CSVs used can be viewed in the code repository, linked in Appendix \ref{code-repo}.
 
 This step up in classes allowed us to become more comfortable processing the vast amount of data which our chosen dataset provides.
 Additionally, we could use the multiclass problem to verify that our model pipeline would produce realistic results and predictions.
@@ -260,7 +254,7 @@ Second, and a byproduct of stratifying the split, the data is split by row inste
 Alongside being better for our needs, predicting exclusively benign and malicious achieves stronger performance, though not yet perfect or deployable.
 23\% of benign traffic is recognized as malicious, creating an incredibly high false positive rate.
 Many vulnerabilities are infrequently detected, with the XSS class reaching a 35\% false negative rate.
-On the other end, DDoS recognition across the multiple unique DDoS attacks has one of the highest accuracies. % TODO: might be misleading, but also give a stat/number
+On the other end, DDoS recognition across the multiple unique DDoS attacks has one of the highest accuracies at 99.96\%. 
 
 \subsection{Experiment 4}
 \noindent For the next experiment, every attack and class was included in the training data.
@@ -285,34 +279,43 @@ Only one sample of an XXS attack is predicted as malicious, resulting in a 99\% 
 and practice data management to reduce the scale and complexity of the sliding window problem.
 With the high performance for DoS and DDoS-like attacks in Experiment 4, the performance of the other attack types should be improved.
 In experiment 5, we reduce the size of the dataset by removing several data files.
-In particular;
+In particular:
 \begin{itemize}
   \item Classes which have fewer than 100 MB of packet data: Backdoor\_Malware, BrowserHijacking, CommandInjection, DictionaryBruteforce, Recon-PingSweep, SqlInjection, Uploading\_Attack, XSS.
   \item First 4 captures from classes which have more than 4 capture files: DoS-SYN\_Flood, Mirai-greeth\_flood, Mirai-greip\_flood, Mirai-udpplain.
   \item Only 2 captures for DoS-TCP\_Flood and DoS-UDP\_Flood
   \item Only 1 capture for all DDoS types
 \end{itemize}
-Removing the extra data brings the dataset size down to 74 GB and fixes the balancing issues present with Experiment 4. Particularly, identifying non-DDoS malicious traffic should improve.
+Removing the extra data brings the dataset size down to 74 GB and fixes the balancing issues present with Experiment 4. 
+Particularly, identifying non-DDoS malicious traffic should improve.
 
-We achieved results of 86\% accuracy, 77\% precision, 91\% recall, and 81\% f1-score. While overall accuracy decreases, this shows that we successfully isolated the more challenging data. Recall and F1 drop slightly, but precision increases slightly.
+We achieved results of 86\% accuracy, 77\% precision, 91\% recall, and 81\% f1-score.
+Compared to Experiment 4, recall and F1 drop slightly, but precision increases slightly.
+While overall accuracy decreases, these metrics show that we successfully isolated the more challenging data.
 The confusion matrix shows a slightly higher rate of misclassified benign traffic and slight improvement in some malicious categories.
-dns\_spoofing is improved significantly, as is MITM and recon.
-
+Notably, dns\_spoofing is improved significantly, as is MITM and recon.
 
 \subsection{Experiment 6} \label{exp:slide-win} % TODO: James
-\noindent Our final experiment incorporates the sliding window in 3 different sizes.
+\noindent Our final experiment incorporates the sliding window in 3 different sizes: 5-minutes, 15-minutes, and 30-minutes.
 
-\begin{itemize}
-  \item 30 minutes
-  \item 15 minutes
-  \item 5 minutes
-  \item We will compare this to experiment 5, which uses the same data without the sliding window operation.
-\end{itemize}
-
-For 30 minute window size, performance is significantly imrpoved compared to Experiment 5.
+For 30-minute window size, performance is significantly improved compared to Experiment 5.
 This came at the cost of significantly longer training time (1hr 40m) compared to Experiment 5 (30m).
 This longer training time was due to a new data management approach that was implemented to reduce system RAM usage when working with the large number of split CSV files.
-Training accuracy reaches 
+Training accuracy reaches\dots
+Generating the data splits for this window size took approximately 5 hours on HydroOptiq. 
+% Is this correct? Just a guess on my end                          ^ here
+
+For the 15-minute window size, performance is \dots
+The other metrics\dots
+Training time took\dots
+Generating the data splits for the 15-minute window size took\dots
+
+For the 5-minute window size, performance is \dots
+The other metrics\dots
+Training time took\dots
+Generating the data splits for the 15-minute window size took\dots
+
+For all windows, the preprocessing of data was significantly longer than the full flow method.
 
 \section{Analysis} \label{analysis}
 \noindent The CICIoT-2023 paper \cite{CICIoT2023} provides baseline comparisons across several models.
@@ -320,7 +323,7 @@ These results are split into three cases, which display each model's performance
 Though not identical to our context, these results are still a classification on the same data as ours. 
 This allows us to reasonably compare our results against and see if a model's performance significantly differs.
 
-[TODO: actually analyze the data]
+% TODO: actually analyze the data
 
 It is worth noting that varying the time window potentially allows more realistic applications in a live environment.
 The basic classifier (and CSV generation method) from CICIoT-2023 assumes a complete and finished flow, so detection occurs after a connection closes.
@@ -376,7 +379,12 @@ Work is being done to improve the performance of these models, and prevent them 
 As such, incorporating the few-shot learning strategy may be beneficial to reduce retraining time and detect further threats.
 
 \section{Conclusion} \label{conclusion}
-\noindent The conclusion goes here. 
+\noindent Finding cost-effective and efficient solutions for IoT security is difficult.
+In this paper, we proposed a sliding window approach with a Logistic Regression model to act as a centralized IDS for IoT devices.
+The IDS can also theoretically detect nodes inside its network which are rogue and participating in attacks.
+The sliding window provides marginal gain over our baselines, and is comparable with a more thorough model evaluation as seen in the original dataset's implementation.
+A sliding window approah is a promising step into minimal IoT security, but further steps and more thorough research must be done before viable for deployment. 
+% TODO: any concluding thoughts that should be reiterated from the analysis.
 
 \bibliographystyle{IEEEtran}
 \bibliography{cs9833-project-final-report}
@@ -389,8 +397,7 @@ Instructions to download the dataset and run the code are found in the repositor
 Additionally, important advice and warnings about storage are included in the project's README.txt.
 
 \section{Experiment 1}
-\noindent In experiment 1, across Training/Validation/Testing splits,
-the experiment had a training time 39s (1 epoch) on HydroOptiq, and used 6.2 GB of system memory.
+\noindent Experiment 1 had a training time 39s (1 epoch) on HydroOptiq, and used 6.2 GB of system memory.
 
 \begin{table}[h!]
 \centering
@@ -410,7 +417,6 @@ F1-Score & 99.99\% & 99.99\% & 99.99\% \\
 \hline
 \end{tabular}
 \end{table}
-
 
 \subsection{Confusion matrix}
 \noindent The confusion matrix for Experiment 1 can be seen in Figure \ref{fig:exp1-confmatrix}.
@@ -538,7 +544,6 @@ F1-Score & 83\% & 83\% & 83\% \\
 \end{tabular}
 \end{table}
 
-% TODO: This label is appearing on the wrong page
 \subsection{Learning Curves}
 \noindent The learning curves for Experiment 4 can be seen in Figure \ref{fig:exp4-learncurves}
 \begin{figure}[ht]
@@ -571,8 +576,7 @@ Figure \ref{fig:exp4-confmatrix-val}, and Figure \ref{fig:exp4-confmatrix-test}.
 \end{figure}
 
 \section{Experiment 5}
-\noindent Experiment 5 found best fit on epoch 21 of 31.
-The training time was lost, but is likely similar to the previous experiment (around 4.5 hours).
+\noindent Experiment 5 had a training time of 15m40s (epoch 21/31).
 
 \begin{table}[h!]
 \centering
@@ -594,7 +598,7 @@ F1-Score & 80.66\% & 80.67\% & 80.64\% \\
 \end{table}
 
 \subsection{Learning Curves}
-\noindent The learning curves for Experiment N can be seen in Figure \ref{fig:exp5-learncurves}
+\noindent The learning curves for Experiment 5 can be seen in Figure \ref{fig:exp5-learncurves}
 \begin{figure}[ht]
   \centering
   \includegraphics[width=0.45\textwidth]{img/exp5curv.png}
@@ -624,28 +628,29 @@ Figure \ref{fig:exp5-confmatrix-val}, and Figure \ref{fig:exp5-confmatrix-test}.
   \label{fig:exp5-confmatrix-test}
 \end{figure}
 
-\section{Experiment 6}
+\section{Experiment 6} % TODO: Update if we don't have multiple, or update these subsections
 \noindent Experiment 6 is split across several different sliding windows.
-% TODO: Update if we don't have multiple
+
 
 \subsection{30-Minute Sliding Window}
-\noindent With the 30-minute sliding window, Experiment 6 had a training time of 100m 40s (epoch 27) on hydrooptiq, and used X GB of system memory.
-
+\noindent With the 30-minute sliding window, Experiment 6 had a training time of 100m 40s (epoch 27) on hydrooptiq, 
+and used X GB of system memory.
+% TODO: Note the above line isn't complete. Can easily remove the memory segment
 \begin{table}[h!]
 \centering
-\caption{Experiment 6 Metrics}
-\label{tab:exp6metric}
+\caption{Experiment 6 Metrics for 30-Minute Window}
+\label{tab:exp6-30-metric}
 \begin{tabular}{|l|l|l|l|}
 \hline
 Metric &  Train split & Validation split & Test split \\
 \hline
-Accuracy & 96.86\% & 96.86\% & 96.86\% \\
+Accuracy & XX\% & XX\% & XX\% \\
 \hline
-Precision & 71.65\% & 71.66\% & 71.64\% \\
+Precision & XX\% & XX\% & XX\% \\
 \hline
-Recall & 97.78\% & 97.78\% & 97.74\% \\
+Recall & XX\% & XX\% & XX\% \\
 \hline
-F1-Score & 79.30\% & 79.31\% & 79.28\% \\
+F1-Score & XX\% & XX\% & XX\% \\
 \hline
 \end{tabular}
 \end{table}
@@ -654,28 +659,130 @@ F1-Score & 79.30\% & 79.31\% & 79.28\% \\
 \begin{figure}[!t]
   \centering
   \includegraphics[width=0.45\textwidth]{img/exp6-30m-curv.png}
-  \caption{Learning curves for experiment 6}
-  \label{fig:exp6-learncurves}
+  \caption{Learning curves for experiment 6; 30-minute window}
+  \label{fig:exp6-30-learncurves}
 \end{figure}
 
 \subsection{Confusion matrices}
 \begin{figure}[!t]
   \centering
   \includegraphics[width=0.45\textwidth]{img/exp6-30m-conf-train.png}
-  \caption{Training confusion matrix for experiment 6}
-  \label{fig:exp6-confmatrix-train}
+  \caption{Training confusion matrix for experiment 6; 30-minute window}
+  \label{fig:exp6-30-confmatrix-train}
 \end{figure}
 \begin{figure}[!t]
   \centering
   \includegraphics[width=0.45\textwidth]{img/exp6-30m-conf-val.png}
-  \caption{Validation confusion matrix for experiment 6}
-  \label{fig:exp6-confmatrix-val}
+  \caption{Validation confusion matrix for experiment 6; 30-minute window}
+  \label{fig:exp6-30-confmatrix-val}
 \end{figure}
 \begin{figure}[!t]
   \centering
   \includegraphics[width=0.45\textwidth]{img/exp6-30m-conf-test.png}
-  \caption{Testing confusion matrix for experiment 6}
-  \label{fig:exp6-confmatrix-test}
+  \caption{Testing confusion matrix for experiment 6; 30-minute window}
+  \label{fig:exp6-30-confmatrix-test}
+\end{figure}
+
+
+\subsection{15-Minute Sliding Window}
+\noindent With the 15-minute sliding window, Experiment 6 had a training time of XXXm XXs (epoch X) on hydrooptiq, and used X GB of system memory.
+
+\begin{table}[h!]
+\centering
+\caption{Experiment 6 Metrics for 15-Minute Window}
+\label{tab:exp6-15-metric}
+\begin{tabular}{|l|l|l|l|}
+\hline
+Metric &  Train split & Validation split & Test split \\
+\hline
+Accuracy & XX\% & XX\% & XX\% \\
+\hline
+Precision & XX\% & XX\% & XX\% \\
+\hline
+Recall & XX\% & XX\% & XX\% \\
+\hline
+F1-Score & XX\% & XX\% & XX\% \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Learning Curves}
+\begin{figure}[!t]
+  \centering
+  \includegraphics[width=0.45\textwidth]{img/exp6-30m-curv.png}
+  \caption{Learning curves for experiment 6; 15-minute window}
+  \label{fig:exp6-15-learncurves}
+\end{figure}
+
+\subsection{Confusion matrices}
+\begin{figure}[!t]
+  \centering
+  \includegraphics[width=0.45\textwidth]{img/exp6-30m-conf-train.png}
+  \caption{Training confusion matrix for experiment 6; 15-minute window}
+  \label{fig:exp6-15-confmatrix-train}
+\end{figure}
+\begin{figure}[!t]
+  \centering
+  \includegraphics[width=0.45\textwidth]{img/exp6-30m-conf-val.png}
+  \caption{Validation confusion matrix for experiment 6; 15-minute window}
+  \label{fig:exp6-15-confmatrix-val}
+\end{figure}
+\begin{figure}[!t]
+  \centering
+  \includegraphics[width=0.45\textwidth]{img/exp6-30m-conf-test.png}
+  \caption{Testing confusion matrix for experiment 6; 15-minute window}
+  \label{fig:exp6-15-confmatrix-test}
+\end{figure}
+
+
+\subsection{5-Minute Sliding Window}
+\noindent With the 5-minute sliding window, Experiment 6 had a training time of 100m 40s (epoch 27) on hydrooptiq, and used X GB of system memory.
+
+\begin{table}[h!]
+\centering
+\caption{Experiment 6 Metrics for 5-Minute Window}
+\label{tab:exp6-5-metric}
+\begin{tabular}{|l|l|l|l|}
+\hline
+Metric &  Train split & Validation split & Test split \\
+\hline
+Accuracy & XX\% & XX\% & XX\% \\
+\hline
+Precision & XX\% & XX\% & XX\% \\
+\hline
+Recall & XX\% & XX\% & XX\% \\
+\hline
+F1-Score & XX\% & XX\% & XX\% \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Learning Curves}
+\begin{figure}[!t]
+  \centering
+  \includegraphics[width=0.45\textwidth]{img/exp6-30m-curv.png}
+  \caption{Learning curves for experiment 6; 5-minute window}
+  \label{fig:exp6-5-learncurves}
+\end{figure}
+
+\subsection{Confusion matrices}
+\begin{figure}[!t]
+  \centering
+  \includegraphics[width=0.45\textwidth]{img/exp6-30m-conf-train.png}
+  \caption{Training confusion matrix for experiment 6; 5-minute window}
+  \label{fig:exp6-5-confmatrix-train}
+\end{figure}
+\begin{figure}[!t]
+  \centering
+  \includegraphics[width=0.45\textwidth]{img/exp6-30m-conf-val.png}
+  \caption{Validation confusion matrix for experiment 6; 5-minute window}
+  \label{fig:exp6-5-confmatrix-val}
+\end{figure}
+\begin{figure}[!t]
+  \centering
+  \includegraphics[width=0.45\textwidth]{img/exp6-30m-conf-test.png}
+  \caption{Testing confusion matrix for experiment 6; 5-minute window}
+  \label{fig:exp6-5-confmatrix-test}
 \end{figure}
 
 \end{document}
