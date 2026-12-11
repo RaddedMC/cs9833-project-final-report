@@ -137,7 +137,7 @@ This pipeline generates CSV rows from PCAP files, extracting the features of a c
 This dataset offers several benefits for us.
 First, having access to the raw network data and helper functions to generate data allows us a simple way to start, test, and implement our sliding window strategy.
 We can also compare our results with the original paper's with some confidence, as the features used are generated the same way.
-Second, the dataset includes simulated IoT devices as bother attackers and victims.
+Second, the dataset includes simulated IoT devices as both attackers and victims.
 This means we can investigate the possibility of detecting an internal rogue node without simulating, generating, or manipulating network traffic ourselves.
 The variety of included attacks also allows detection of both the IoT attacker and more general attacks against IoT devices, 
 allowing our experimental IDS to be multipurpose and not limited to only detecting IoT attackers.
@@ -296,7 +296,7 @@ While overall accuracy decreases, these metrics show that we successfully isolat
 The confusion matrix shows a slightly higher rate of misclassified benign traffic and slight improvement in some malicious categories.
 Notably, dns\_spoofing is improved significantly, as is MITM and recon.
 
-\subsection{Experiment 6} \label{exp:slide-win} % TODO: James
+\subsection{Experiment 6} \label{exp:slide-win}
 \noindent Converting the existing data into the sliding-window format was very computationally expensive, which limited us to only be able to demonstrate three different window lengths: 5-minutes, 15-minutes, and 30-minutes.
 
 For 30-minute window size, performance is significantly improved compared to Experiment 5.
@@ -382,7 +382,7 @@ As such, incorporating the few-shot learning strategy may be beneficial to reduc
 In this paper, we proposed a sliding window approach with a Logistic Regression model to act as a centralized IDS for IoT devices.
 The IDS can also theoretically detect nodes inside its network which are rogue and participating in attacks.
 The sliding window provides marginal gain over our baselines, and is comparable with a more thorough model evaluation as seen in the original dataset's implementation.
-A sliding window approah is a promising step into minimal IoT security, but further steps and more thorough research must be done before viable for deployment. 
+A sliding window approach is a promising step into minimal IoT security, but further steps and more thorough research must be done before viable for deployment. 
 % TODO: any concluding thoughts that should be reiterated from the analysis.
 
 \bibliographystyle{IEEEtran}
