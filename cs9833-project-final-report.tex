@@ -280,12 +280,23 @@ This imbalance biases the detector towards detecting DoS attacks and degrades pr
 Notably, this imbalance degrades performance on many classes from the prior experiment, despite the metrics appearing higher.
 Only one sample of an XXS attack is predicted as malicious, resulting in a 99\% False Negative Rate for that class.
 
-\subsection{Experiment 5} % TODO: James
+\subsection{Experiment 5}
 \noindent The results of these initial experiments have been very valuable in helping us isolate features, recognize classes,
 and practice data management to reduce the scale and complexity of the sliding window problem.
-With the high performance for DoS and DDoS-like attacks in Experiment 4, the performance of the other attack types should be improved. 
-To achieve this, the dataset is balanced and dramatically reduced in size. 
-By removing some of the DDoS/DoS data rows, we can better balance the training data to prevent the model from overfitting as a DDoS detector.
+With the high performance for DoS and DDoS-like attacks in Experiment 4, the performance of the other attack types should be improved.
+In experiment 5, we reduce the size of the dataset by removing several data files.
+In particular;
+\begin{itemize}
+  \item Classes which have fewer than 100 MB of packet data: Backdoor\_Malware, BrowserHijacking, CommandInjection, DictionaryBruteforce, Recon-PingSweep, SqlInjection, Uploading\_Attack, XSS.
+  \item First 4 captures from classes which have more than 4 capture files: DoS-SYN\_Flood, Mirai-greeth\_flood, Mirai-greip\_flood, Mirai-udpplain.
+  \item Only 2 captures for DoS-TCP\_Flood and DoS-UDP\_Flood
+  \item Only 1 capture for all DDoS types
+\end{itemize}
+Removing the extra data brings the dataset size down to 74 GB and fixes the balancing issues present with Experiment 4. Particularly, identifying non-DDoS malicious traffic should improve.
+
+We achieved results of 86\% accuracy, 77\% precision, 91\% recall, and 81\% f1-score. While overall accuracy decreases, this shows that we successfully isolated the more challenging data. Recall and F1 drop slightly, but precision increases slightly.
+The confusion matrix shows a slightly higher rate of misclassified benign traffic and slight improvement in some malicious categories.
+dns\_spoofing is improved significantly, as is MITM and recon.
 
 
 \subsection{Experiment 6} \label{exp:slide-win} % TODO: James
@@ -295,8 +306,10 @@ By removing some of the DDoS/DoS data rows, we can better balance the training d
   \item 30 minutes
   \item 15 minutes
   \item 5 minutes
-  \item We will compare this to experiment 5, as that has the full flows
+  \item We will compare this to experiment 5, which uses the same data without the sliding window operation.
 \end{itemize}
+
+For 30 minute window size, performance is significantly imrpoved compared to Experiment 5. This came at the cost of significantly longer training time (1hr 40m) compared to Experiment 5 (30m). This longer training time was due to a new data management approach that was implemented to reduce system RAM usage when working with the large number of split CSV files. Training accuracy reaches 
 
 \section{Analysis} \label{analysis}
 \noindent The CICIoT-2023 paper \cite{CICIoT2023} provides baseline comparisons across several models.
@@ -607,5 +620,42 @@ Figure \ref{fig:exp5-confmatrix-val}, and Figure \ref{fig:exp5-confmatrix-test}.
   \caption{Testing confusion matrix for experiment 5}
   \label{fig:exp5-confmatrix-test}
 \end{figure}
+
+\section{Experiment 6}
+\subsection{30 minute sliding window}
+Training: accuracy=0.968596, macro precision=0.716505, macro recall=0.977712, f1-score=0.792980
+Validation: accuracy=0.968626, macro precision=0.716632, macro recall=0.977766, f1-score=0.793117
+Testing: accuracy=0.968570, macro precision=0.716372, macro recall=0.977440, f1-score=0.792802
+Best checkpoint: epoch 27
+Train time: 100m 40s (hydrooptiq)
+
+\subsection{Learning Curves}
+\begin{figure}[!t]
+  \centering
+  \includegraphics[width=0.45\textwidth]{img/exp6-30m-curv.png}
+  \caption{Learning curves for experiment 6}
+  \label{fig:exp5-learncurves}
+\end{figure}
+
+\subsection{Confusion matrices}
+\begin{figure}[!t]
+  \centering
+  \includegraphics[width=0.45\textwidth]{img/exp6-30m-conf-train.png}
+  \caption{Training confusion matrix for experiment 6}
+  \label{fig:exp5-confmatrix-train}
+\end{figure}
+\begin{figure}[!t]
+  \centering
+  \includegraphics[width=0.45\textwidth]{img/exp6-30m-conf-val.png}
+  \caption{Validation confusion matrix for experiment 6}
+  \label{fig:exp5-confmatrix-val}
+\end{figure}
+\begin{figure}[!t]
+  \centering
+  \includegraphics[width=0.45\textwidth]{img/exp6-30m-conf-test.png}
+  \caption{Testing confusion matrix for experiment 6}
+  \label{fig:exp5-confmatrix-test}
+\end{figure}
+
 
 \end{document}
