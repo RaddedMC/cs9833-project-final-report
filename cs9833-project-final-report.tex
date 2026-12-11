@@ -309,7 +309,10 @@ dns\_spoofing is improved significantly, as is MITM and recon.
   \item We will compare this to experiment 5, which uses the same data without the sliding window operation.
 \end{itemize}
 
-For 30 minute window size, performance is significantly imrpoved compared to Experiment 5. This came at the cost of significantly longer training time (1hr 40m) compared to Experiment 5 (30m). This longer training time was due to a new data management approach that was implemented to reduce system RAM usage when working with the large number of split CSV files. Training accuracy reaches 
+For 30 minute window size, performance is significantly imrpoved compared to Experiment 5.
+This came at the cost of significantly longer training time (1hr 40m) compared to Experiment 5 (30m).
+This longer training time was due to a new data management approach that was implemented to reduce system RAM usage when working with the large number of split CSV files.
+Training accuracy reaches 
 
 \section{Analysis} \label{analysis}
 \noindent The CICIoT-2023 paper \cite{CICIoT2023} provides baseline comparisons across several models.
@@ -622,19 +625,37 @@ Figure \ref{fig:exp5-confmatrix-val}, and Figure \ref{fig:exp5-confmatrix-test}.
 \end{figure}
 
 \section{Experiment 6}
-\subsection{30 minute sliding window}
-Training: accuracy=0.968596, macro precision=0.716505, macro recall=0.977712, f1-score=0.792980
-Validation: accuracy=0.968626, macro precision=0.716632, macro recall=0.977766, f1-score=0.793117
-Testing: accuracy=0.968570, macro precision=0.716372, macro recall=0.977440, f1-score=0.792802
-Best checkpoint: epoch 27
-Train time: 100m 40s (hydrooptiq)
+\noindent Experiment 6 is split across several different sliding windows.
+% TODO: Update if we don't have multiple
+
+\subsection{30-Minute Sliding Window}
+\noindent With the 30-minute sliding window, Experiment 6 had a training time of 100m 40s (epoch 27) on hydrooptiq, and used X GB of system memory.
+
+\begin{table}[h!]
+\centering
+\caption{Experiment 6 Metrics}
+\label{tab:exp6metric}
+\begin{tabular}{|l|l|l|l|}
+\hline
+Metric &  Train split & Validation split & Test split \\
+\hline
+Accuracy & 96.86\% & 96.86\% & 96.86\% \\
+\hline
+Precision & 71.65\% & 71.66\% & 71.64\% \\
+\hline
+Recall & 97.78\% & 97.78\% & 97.74\% \\
+\hline
+F1-Score & 79.30\% & 79.31\% & 79.28\% \\
+\hline
+\end{tabular}
+\end{table}
 
 \subsection{Learning Curves}
 \begin{figure}[!t]
   \centering
   \includegraphics[width=0.45\textwidth]{img/exp6-30m-curv.png}
   \caption{Learning curves for experiment 6}
-  \label{fig:exp5-learncurves}
+  \label{fig:exp6-learncurves}
 \end{figure}
 
 \subsection{Confusion matrices}
@@ -642,20 +663,19 @@ Train time: 100m 40s (hydrooptiq)
   \centering
   \includegraphics[width=0.45\textwidth]{img/exp6-30m-conf-train.png}
   \caption{Training confusion matrix for experiment 6}
-  \label{fig:exp5-confmatrix-train}
+  \label{fig:exp6-confmatrix-train}
 \end{figure}
 \begin{figure}[!t]
   \centering
   \includegraphics[width=0.45\textwidth]{img/exp6-30m-conf-val.png}
   \caption{Validation confusion matrix for experiment 6}
-  \label{fig:exp5-confmatrix-val}
+  \label{fig:exp6-confmatrix-val}
 \end{figure}
 \begin{figure}[!t]
   \centering
   \includegraphics[width=0.45\textwidth]{img/exp6-30m-conf-test.png}
   \caption{Testing confusion matrix for experiment 6}
-  \label{fig:exp5-confmatrix-test}
+  \label{fig:exp6-confmatrix-test}
 \end{figure}
-
 
 \end{document}
