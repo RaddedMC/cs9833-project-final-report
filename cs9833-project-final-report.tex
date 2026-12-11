@@ -5,6 +5,7 @@
 \usepackage{graphicx}
 \usepackage[caption=false,font=normalsize,labelfont=sf,textfont=sf]{subfig}
 \usepackage{pdflscape}
+\usepackage{float}
 
 \ifCLASSOPTIONcompsoc
   % IEEE Computer Society needs nocompress option
@@ -296,12 +297,12 @@ The confusion matrix shows a slightly higher rate of misclassified benign traffi
 Notably, dns\_spoofing is improved significantly, as is MITM and recon.
 
 \subsection{Experiment 6} \label{exp:slide-win} % TODO: James
-\noindent Our final experiment incorporates the sliding window in 3 different sizes: 5-minutes, 15-minutes, and 30-minutes.
+\noindent Converting the existing data into the sliding-window format was very computationally expensive, which limited us to only be able to demonstrate three different window lengths: 5-minutes, 15-minutes, and 30-minutes.
 
 For 30-minute window size, performance is significantly improved compared to Experiment 5.
 This came at the cost of significantly longer training time (1hr 40m) compared to Experiment 5 (30m).
 This longer training time was due to a new data management approach that was implemented to reduce system RAM usage when working with the large number of split CSV files.
-Training accuracy reaches\dots
+Testing accuracy reached 97\%, with 72\% precision, 98\% recall, and 79\% F1-score.
 Generating the data splits for this window size took approximately 5 hours on HydroOptiq. 
 % Is this correct? Just a guess on my end                          ^ here
 
@@ -399,7 +400,7 @@ Additionally, important advice and warnings about storage are included in the pr
 \section{Experiment 1}
 \noindent Experiment 1 had a training time 39s (1 epoch) on HydroOptiq, and used 6.2 GB of system memory.
 
-\begin{table}[h!]
+\begin{table}[H]
 \centering
 \caption{Experiment 1 Metrics}
 \label{tab:exp1metric}
@@ -420,7 +421,7 @@ F1-Score & 99.99\% & 99.99\% & 99.99\% \\
 
 \subsection{Confusion matrix}
 \noindent The confusion matrix for Experiment 1 can be seen in Figure \ref{fig:exp1-confmatrix}.
-\begin{figure}[h]
+\begin{figure}[H]
   \centering
   \includegraphics[width=0.45\textwidth]{img/exp1conf.png}
   \caption{Confusion matrix for experiment 1}
@@ -430,7 +431,7 @@ F1-Score & 99.99\% & 99.99\% & 99.99\% \\
 \section{Experiment 2}
 \noindent Experiment 2 had a training time of 5m40s (34 epochs) on hydrooptiq, and used 3.4 GB of system memory.
 
-\begin{table}[h!]
+\begin{table}[H]
 \centering
 \caption{Experiment 2 Metrics}
 \label{tab:exp2metric}
@@ -451,7 +452,7 @@ F1-Score & 27\% & 27\% & 28\% \\
 
 \subsection{Learning Curves}
 \noindent The learning curves for Experiment 2 can be seen in Figure \ref{fig:exp2-learncurves}
-\begin{figure}[ht]
+\begin{figure}[H]
   \centering
   \includegraphics[width=0.45\textwidth]{img/exp2curv.png}
   \caption{Learning curves for experiment 2}
@@ -461,7 +462,7 @@ F1-Score & 27\% & 27\% & 28\% \\
 \begin{landscape}
 \subsection{Confusion matrix}
 \noindent The confusion matrix for Experiment 2 can be seen in Figure \ref{fig:exp2-confmatrix}.
-\begin{figure}[ht]
+\begin{figure}[H]
   \centering
   \includegraphics[width=0.9\textwidth]{img/exp2conf.png}
   \caption{Confusion matrix for experiment 2}
@@ -472,7 +473,7 @@ F1-Score & 27\% & 27\% & 28\% \\
 \section{Experiment 3}
 \noindent Experiment 3 had a training time of 11m26s (50 epochs) on hydrooptiq, and used 3.4 GB of system memory.
 
-\begin{table}[h!]
+\begin{table}[H]
 \centering
 \caption{Experiment 3 Metrics}
 \label{tab:exp3metric}
@@ -493,7 +494,7 @@ F1-Score & 78\% & 78\% & 78\% \\
 
 \subsection{Learning Curves}
 \noindent The learning curves for Experiment 3 can be seen in Figure \ref{fig:exp3-learncurves}
-\begin{figure}[ht]
+\begin{figure}[H]
   \centering
   \includegraphics[width=0.45\textwidth]{img/exp3curv.png}
   \caption{Learning curves for experiment 3}
@@ -503,19 +504,19 @@ F1-Score & 78\% & 78\% & 78\% \\
 \subsection{Confusion matrices}
 \noindent The confusion matrices for Experiment 3 can be seen in Figure \ref{fig:exp3-confmatrix-train},
 Figure \ref{fig:exp3-confmatrix-val}, and Figure \ref{fig:exp3-confmatrix-test}.
-\begin{figure}[ht]
+\begin{figure}[H]
   \centering
   \includegraphics[width=0.45\textwidth]{img/exp3conv-train.png}
   \caption{Training confusion matrix for experiment 3}
   \label{fig:exp3-confmatrix-train}
 \end{figure}
-\begin{figure}[ht]
+\begin{figure}[H]
   \centering
   \includegraphics[width=0.45\textwidth]{img/exp3conv-val.png}
   \caption{Validation confusion matrix for experiment 3}
   \label{fig:exp3-confmatrix-val}
 \end{figure}
-\begin{figure}[ht]
+\begin{figure}[H]
   \centering
   \includegraphics[width=0.45\textwidth]{img/exp3conv-test.png}
   \caption{Testing confusion matrix for experiment 3}
@@ -525,7 +526,7 @@ Figure \ref{fig:exp3-confmatrix-val}, and Figure \ref{fig:exp3-confmatrix-test}.
 \section{Experiment 4}
 \noindent Experiment 4 had a training time of 4.5 hours (19 epochs) on eagleserv, and used ~65 GB of system memory.
 
-\begin{table}[h!]
+\begin{table}[H]
 \centering
 \caption{Experiment 4 Metrics}
 \label{tab:exp4metric}
@@ -546,7 +547,7 @@ F1-Score & 83\% & 83\% & 83\% \\
 
 \subsection{Learning Curves}
 \noindent The learning curves for Experiment 4 can be seen in Figure \ref{fig:exp4-learncurves}
-\begin{figure}[ht]
+\begin{figure}[H]
   \centering
   \includegraphics[width=0.45\textwidth]{img/exp4curv.png}
   \caption{Learning curves for experiment 4}
@@ -556,19 +557,19 @@ F1-Score & 83\% & 83\% & 83\% \\
 \subsection{Confusion matrices}
 \noindent The confusion matrices for Experiment 4 can be seen in Figure \ref{fig:exp4-confmatrix-train},
 Figure \ref{fig:exp4-confmatrix-val}, and Figure \ref{fig:exp4-confmatrix-test}.
-\begin{figure}[ht]
+\begin{figure}[H]
   \centering
   \includegraphics[width=0.45\textwidth]{img/exp4conv-train.png}
   \caption{Training confusion matrix for experiment 4}
   \label{fig:exp4-confmatrix-train}
 \end{figure}
-\begin{figure}[ht]
+\begin{figure}[H]
   \centering
   \includegraphics[width=0.45\textwidth]{img/exp4conv-val.png}
   \caption{Validation confusion matrix for experiment 4}
   \label{fig:exp4-confmatrix-val}
 \end{figure}
-\begin{figure}[ht]
+\begin{figure}[H]
   \centering
   \includegraphics[width=0.45\textwidth]{img/exp4conv-test.png}
   \caption{Testing confusion matrix for experiment 4}
@@ -578,7 +579,7 @@ Figure \ref{fig:exp4-confmatrix-val}, and Figure \ref{fig:exp4-confmatrix-test}.
 \section{Experiment 5}
 \noindent Experiment 5 had a training time of 15m40s (epoch 21/31).
 
-\begin{table}[h!]
+\begin{table}[H]
 \centering
 \caption{Experiment 5 Metrics}
 \label{tab:exp5metric}
@@ -599,7 +600,7 @@ F1-Score & 80.66\% & 80.67\% & 80.64\% \\
 
 \subsection{Learning Curves}
 \noindent The learning curves for Experiment 5 can be seen in Figure \ref{fig:exp5-learncurves}
-\begin{figure}[ht]
+\begin{figure}[H]
   \centering
   \includegraphics[width=0.45\textwidth]{img/exp5curv.png}
   \caption{Learning curves for experiment 5}
@@ -609,19 +610,19 @@ F1-Score & 80.66\% & 80.67\% & 80.64\% \\
 \subsection{Confusion matrices}
 \noindent The confusion matrices for Experiment 5 can be seen in Figure \ref{fig:exp5-confmatrix-train},
 Figure \ref{fig:exp5-confmatrix-val}, and Figure \ref{fig:exp5-confmatrix-test}.
-\begin{figure}[ht]
+\begin{figure}[H]
   \centering
   \includegraphics[width=0.45\textwidth]{img/exp5conv-train.png}
   \caption{Training confusion matrix for experiment 5}
   \label{fig:exp5-confmatrix-train}
 \end{figure}
-\begin{figure}[ht]
+\begin{figure}[H]
   \centering
   \includegraphics[width=0.45\textwidth]{img/exp5conv-val.png}
   \caption{Validation confusion matrix for experiment 5}
   \label{fig:exp5-confmatrix-val}
 \end{figure}
-\begin{figure}[ht]
+\begin{figure}[H]
   \centering
   \includegraphics[width=0.45\textwidth]{img/exp5conv-test.png}
   \caption{Testing confusion matrix for experiment 5}
@@ -635,8 +636,9 @@ Figure \ref{fig:exp5-confmatrix-val}, and Figure \ref{fig:exp5-confmatrix-test}.
 \subsection{30-Minute Sliding Window}
 \noindent With the 30-minute sliding window, Experiment 6 had a training time of 100m 40s (epoch 27) on hydrooptiq, 
 and used X GB of system memory.
+
 % TODO: Note the above line isn't complete. Can easily remove the memory segment
-\begin{table}[h!]
+\begin{table}[H]
 \centering
 \caption{Experiment 6 Metrics for 30-Minute Window}
 \label{tab:exp6-30-metric}
@@ -644,19 +646,19 @@ and used X GB of system memory.
 \hline
 Metric &  Train split & Validation split & Test split \\
 \hline
-Accuracy & XX\% & XX\% & XX\% \\
+Accuracy & 96.86\% & 96.86\% & 96.86\% \\
 \hline
-Precision & XX\% & XX\% & XX\% \\
+Precision & 71.65\% & 71.66\% & 71.64\% \\
 \hline
-Recall & XX\% & XX\% & XX\% \\
+Recall & 97.77\% & 97.78\% & 97.74\% \\
 \hline
-F1-Score & XX\% & XX\% & XX\% \\
+F1-Score & 79.30\% & 79.31\% & 79.28\% \\
 \hline
 \end{tabular}
 \end{table}
 
 \subsection{Learning Curves}
-\begin{figure}[!t]
+\begin{figure}[H]
   \centering
   \includegraphics[width=0.45\textwidth]{img/exp6-30m-curv.png}
   \caption{Learning curves for experiment 6; 30-minute window}
@@ -664,19 +666,19 @@ F1-Score & XX\% & XX\% & XX\% \\
 \end{figure}
 
 \subsection{Confusion matrices}
-\begin{figure}[!t]
+\begin{figure}[H]
   \centering
   \includegraphics[width=0.45\textwidth]{img/exp6-30m-conf-train.png}
   \caption{Training confusion matrix for experiment 6; 30-minute window}
   \label{fig:exp6-30-confmatrix-train}
 \end{figure}
-\begin{figure}[!t]
+\begin{figure}[H]
   \centering
   \includegraphics[width=0.45\textwidth]{img/exp6-30m-conf-val.png}
   \caption{Validation confusion matrix for experiment 6; 30-minute window}
   \label{fig:exp6-30-confmatrix-val}
 \end{figure}
-\begin{figure}[!t]
+\begin{figure}[H]
   \centering
   \includegraphics[width=0.45\textwidth]{img/exp6-30m-conf-test.png}
   \caption{Testing confusion matrix for experiment 6; 30-minute window}
@@ -687,7 +689,7 @@ F1-Score & XX\% & XX\% & XX\% \\
 \subsection{15-Minute Sliding Window}
 \noindent With the 15-minute sliding window, Experiment 6 had a training time of XXXm XXs (epoch X) on hydrooptiq, and used X GB of system memory.
 
-\begin{table}[h!]
+\begin{table}[H]
 \centering
 \caption{Experiment 6 Metrics for 15-Minute Window}
 \label{tab:exp6-15-metric}
@@ -707,7 +709,7 @@ F1-Score & XX\% & XX\% & XX\% \\
 \end{table}
 
 \subsection{Learning Curves}
-\begin{figure}[!t]
+\begin{figure}[H]
   \centering
   \includegraphics[width=0.45\textwidth]{img/exp6-30m-curv.png}
   \caption{Learning curves for experiment 6; 15-minute window}
@@ -715,19 +717,19 @@ F1-Score & XX\% & XX\% & XX\% \\
 \end{figure}
 
 \subsection{Confusion matrices}
-\begin{figure}[!t]
+\begin{figure}[H]
   \centering
   \includegraphics[width=0.45\textwidth]{img/exp6-30m-conf-train.png}
   \caption{Training confusion matrix for experiment 6; 15-minute window}
   \label{fig:exp6-15-confmatrix-train}
 \end{figure}
-\begin{figure}[!t]
+\begin{figure}[H]
   \centering
   \includegraphics[width=0.45\textwidth]{img/exp6-30m-conf-val.png}
   \caption{Validation confusion matrix for experiment 6; 15-minute window}
   \label{fig:exp6-15-confmatrix-val}
 \end{figure}
-\begin{figure}[!t]
+\begin{figure}[H]
   \centering
   \includegraphics[width=0.45\textwidth]{img/exp6-30m-conf-test.png}
   \caption{Testing confusion matrix for experiment 6; 15-minute window}
@@ -738,7 +740,7 @@ F1-Score & XX\% & XX\% & XX\% \\
 \subsection{5-Minute Sliding Window}
 \noindent With the 5-minute sliding window, Experiment 6 had a training time of 100m 40s (epoch 27) on hydrooptiq, and used X GB of system memory.
 
-\begin{table}[h!]
+\begin{table}[H]
 \centering
 \caption{Experiment 6 Metrics for 5-Minute Window}
 \label{tab:exp6-5-metric}
@@ -758,7 +760,7 @@ F1-Score & XX\% & XX\% & XX\% \\
 \end{table}
 
 \subsection{Learning Curves}
-\begin{figure}[!t]
+\begin{figure}[H]
   \centering
   \includegraphics[width=0.45\textwidth]{img/exp6-30m-curv.png}
   \caption{Learning curves for experiment 6; 5-minute window}
@@ -766,19 +768,19 @@ F1-Score & XX\% & XX\% & XX\% \\
 \end{figure}
 
 \subsection{Confusion matrices}
-\begin{figure}[!t]
+\begin{figure}[H]
   \centering
   \includegraphics[width=0.45\textwidth]{img/exp6-30m-conf-train.png}
   \caption{Training confusion matrix for experiment 6; 5-minute window}
   \label{fig:exp6-5-confmatrix-train}
 \end{figure}
-\begin{figure}[!t]
+\begin{figure}[H]
   \centering
   \includegraphics[width=0.45\textwidth]{img/exp6-30m-conf-val.png}
   \caption{Validation confusion matrix for experiment 6; 5-minute window}
   \label{fig:exp6-5-confmatrix-val}
 \end{figure}
-\begin{figure}[!t]
+\begin{figure}[H]
   \centering
   \includegraphics[width=0.45\textwidth]{img/exp6-30m-conf-test.png}
   \caption{Testing confusion matrix for experiment 6; 5-minute window}
