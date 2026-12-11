@@ -303,13 +303,11 @@ For 30-minute window size, performance is significantly improved compared to Exp
 This came at the cost of significantly longer training time (1hr 40m) compared to Experiment 5 (30m).
 This longer training time was due to a new data management approach that was implemented to reduce system RAM usage when working with the large number of split CSV files.
 Testing accuracy reached 97\%, with 72\% precision, 98\% recall, and 79\% F1-score.
-Generating the data splits for this window size took approximately 5 hours on HydroOptiq. 
-% Is this correct? Just a guess on my end                          ^ here
 
-For the 15-minute window size, performance is \dots
-The other metrics\dots
-Training time took\dots
-Generating the data splits for the 15-minute window size took\dots
+For the 15-minute window size, performance is very slightly increased, as metrics increased by approximately 0.3\%. This can be attributed to margin of error.
+The confusion matrix shows a very slight general improvement in classification across all classes.
+Training time was 40 minutes faster for this smaller window size on the same system, implying the system had less data to work with.
+The slight accuracy improvement and significantly decreased training time shows that a 15 minute window is superior to a 30 minute window for our environment.
 
 For the 5-minute window size, performance is \dots
 The other metrics\dots
@@ -687,7 +685,7 @@ F1-Score & 79.30\% & 79.31\% & 79.28\% \\
 
 
 \subsection{15-Minute Sliding Window}
-\noindent With the 15-minute sliding window, Experiment 6 had a training time of XXXm XXs (epoch X) on hydrooptiq, and used X GB of system memory.
+\noindent With the 15-minute sliding window, Experiment 6 had a training time of 67m 41s (epoch 25) on hydrooptiq, and used 8 GB of system memory.
 
 \begin{table}[H]
 \centering
@@ -697,13 +695,13 @@ F1-Score & 79.30\% & 79.31\% & 79.28\% \\
 \hline
 Metric &  Train split & Validation split & Test split \\
 \hline
-Accuracy & XX\% & XX\% & XX\% \\
+Accuracy & 96.94\% & 96.94\% & 96.95\% \\
 \hline
-Precision & XX\% & XX\% & XX\% \\
+Precision & 71.98\% & 71.98\% & 72.01\% \\
 \hline
-Recall & XX\% & XX\% & XX\% \\
+Recall & 97.81\% & 97.80\% & 97.84\% \\
 \hline
-F1-Score & XX\% & XX\% & XX\% \\
+F1-Score & 79.64\% & 79.63\% & 79.67\% \\
 \hline
 \end{tabular}
 \end{table}
@@ -711,7 +709,7 @@ F1-Score & XX\% & XX\% & XX\% \\
 \subsection{Learning Curves}
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.45\textwidth]{img/exp6-30m-curv.png}
+  \includegraphics[width=0.45\textwidth]{img/exp6-15m-curv.png}
   \caption{Learning curves for experiment 6; 15-minute window}
   \label{fig:exp6-15-learncurves}
 \end{figure}
@@ -719,19 +717,19 @@ F1-Score & XX\% & XX\% & XX\% \\
 \subsection{Confusion matrices}
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.45\textwidth]{img/exp6-30m-conf-train.png}
+  \includegraphics[width=0.45\textwidth]{img/exp6-15m-conf-train.png}
   \caption{Training confusion matrix for experiment 6; 15-minute window}
   \label{fig:exp6-15-confmatrix-train}
 \end{figure}
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.45\textwidth]{img/exp6-30m-conf-val.png}
+  \includegraphics[width=0.45\textwidth]{img/exp6-15m-conf-val.png}
   \caption{Validation confusion matrix for experiment 6; 15-minute window}
   \label{fig:exp6-15-confmatrix-val}
 \end{figure}
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.45\textwidth]{img/exp6-30m-conf-test.png}
+  \includegraphics[width=0.45\textwidth]{img/exp6-15m-conf-test.png}
   \caption{Testing confusion matrix for experiment 6; 15-minute window}
   \label{fig:exp6-15-confmatrix-test}
 \end{figure}
