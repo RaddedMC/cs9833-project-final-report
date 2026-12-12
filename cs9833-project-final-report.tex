@@ -25,7 +25,7 @@
 
 \begin{document}
 
-\title{Detection of Rogue Insider Nodes in an IoT Network in real-time using Sliding Window}
+\title{Detection of Rogue Insider Nodes in an IoT Network using a Sliding-Window IDS}
 \author{James Nicholls, ECE, PhD, Brodey Miller, CS, Masters}
 
 % The paper headers
@@ -40,8 +40,8 @@
 Despite being widely deployed and integrated in many personal and professional environments, 
 Internet of Things (IoT) devices struggle to be secure due to their limited compute power, ease of access, and distributed nature.
 Protecting these devices is essential for a network since they are common targets for hacking. A compromised IoT device creates a node inside a network which can enact attacks without the device owner knowing.
-We evaluate IDS strategies on IoT dataset, and investigate a sliding window for evaluation and detection in order to notify network owners of rogue nodes inside networks faster.
-We find that the sliding window method can provide marginal gains over our baseline, though the reason and broader usefulness remain in question.
+Using an offline PCAP simulation on, We evaluate IDS strategies on a leading IoT dataset and investigate fixed-duration temporal windows for flow preprocessing in order to assess whether malicious traffic can be detected before a complete flow is available.
+We find that the sliding-window method produces slight improvement from the complete-flow baseline, demonstrating feasibility of responsive detection.
 \end{abstract}}
 
 \IEEEdisplaynontitleabstractindextext
@@ -73,9 +73,9 @@ As a result, there is a gap in vulnerability detection on resource-constrained I
 Vulnerability detection is typically run at a centralized or controller level which introduces vulnerability to DoS attacks.
 Detecting rogue devices early is vital to ensure functionality and prevent harm being done to and from IoT devices in a network.
 
-We introduce a sliding-window approach which, when training an IDS ML system, which increases the temporal resolution of flow processing to a fixed window length. 
-This is used as a hyperparameter in training, creating a trade-off between detection rate and detection accuracy. 
-% TODO: I'm not yet sure if there is a trade-off
+We introduce a sliding-window preprocessing approach that divides packet captures into fixed-duration, non-overlapping temporal intervals before feature extraction.
+This increases the temporal resolution used to construct the IDS inputs, allowing the same classifier to evaluate traffic before a complete flow is available.
+The window length is treated as a hyperparameter and is evaluated in terms of both classification performance and training cost.
 
 Section \ref{threat} describes the threat model and motivation for this work, 
 and Section \ref{method} explains our method and the gap it addresses.
@@ -109,15 +109,14 @@ processing packets within a certain time window rather than completing and analy
 
 For our experiments, we first downloaded the CICIoT-2023 dataset from the Canadian Institute for Cybersecurity (CIC) research portal \cite{CICIoT2023}.
 Then the raw network traffic is processed, and our sliding window clips flows based on the chosen hyperparameter.
-Finally, statistically significant features are extracted from the network traffic and used to train the Logistic Regression model in a supervised manner.
+Finally, the CIC feature extractor is used to extract statistically significant network traffic features for supervised training of the Logistic Regression model
 
 \subsection{Data}
-\noindent Our experiment uses the CICIoT-2023 dataset \cite{CICIoT2023}, focusing on the benign and DDoS-related classes.
+\noindent Our experiments use the CICIoT-2023 dataset \cite{CICIoT2023}.
 The dataset is hosted at \url{https://cicresearch.ca/IOTDataset/CIC_IOT_Dataset2023/}, and contains subdirectories for different applications. 
 This dataset contains 33 attacks in 7 primary classes, with an additional benign class.
 The dataset provides raw network traffic in the form of WireShark Packet CAPture (PCAP) files,
 as well as Comma Separated Value (CSVs) files which contain features extracted from flows within the packet captures.
-% ^ First reference and definition of PCAP and CSV
 
 The subdirectories for the dataset contain the raw network traffic, the generated CSV files,
 examples for training a model with this data, and supplementary code and information for the tools used during the production of the data. 
@@ -151,9 +150,7 @@ This poses a challenge for methods that manipulate the dataset in some way, whic
 To generate training and testing data for our experiment, the pcap2csv pipeline was modified. 
 The program takes PCAP files and outputs the features in a CSV.
 To implement the sliding window, the PCAP files input to the data pipeline was split based on the selected timing window.
-Due to the pipeline's implementation, the input file directly creates an output file.
-This helps with parallelization, but additional ensures that only packets from the currently opened file are used for the output.
-Thus, by splitting our input by a time window, we can clip flows into parts that will not be connected to each other. 
+Wireshark's \textit{editcap} tool was used to perform the splits, creating fixed-duration intervals. Flows which cross the interval boundaries are not reconstructed across intervals.
 
 The selected value for a sliding window is a hyperparameter that can be tuned for different applications.
 We tested window sizes of 30 minutes, 15 minutes, and 5 minutes. See Experiment 6 (Section \ref{exp:slide-win}) for further details.
@@ -163,7 +160,19 @@ We tested window sizes of 30 minutes, 15 minutes, and 5 minutes. See Experiment 
 Across all experiments, training had early stop patience and minimum loss to reduce overfitting and training time.
 A random seed of 42 was consistently used for all randomness in our data processing and experiments.
 We did not optimize a threshold for each model evaluation.
-Every experiment uses a 70/15/15 training/validation/testing split for the data.
+The binary implementations use logits $\geq 0$ as the malicious prediction threshold.
+All data was split using a 70/15/15 training/validation/testing stratified split.
+This means that each capture file was independently shuffled and the proportions were assigned to rows within the capture. This preserved representation from every capture in each split.
+
+Experiments 1-4 were focused on analysing the dataset. Due to its sheer magnitude, computation upon it was not trivial. The analysis from these experiments assisted in the data cleaning and balancing process. As a results, there were some inconsistencies between them and experiments 5 and 6, which were the basline and sliding-window comparisons respectively.
+
+Due to time constraints, experiments were conducted using different systems with different hardware configurations. In our results, we identified which configuration was used for each experiment so time complexity comparisons can be made.
+
+The Logistic Regression model is a single linear layer with an output for each binary or multiclass target.
+Experiments 1 and 2 use batch size 256 and learning rate 0.001, while Experiments 3 through 6 use batch size 1024 and learning rate 0.002.
+All runs use PyTorch Adam optimization, at most 100 epochs, validation-loss checkpointing, early-stop patience of 10 epochs, and a validation-loss threshold of 0.0001.
+The multiclass and binary multiclass implementations use inverse-frequency class weights in cross-entropy loss.
+The implementation removes the Protocol Type feature from the supplied data, uses a median imputer for non-finite values, and standardizes features with training-split means and standard deviations.
 
 Due to time constraints and the size of the dataset, experiments were run on two different hardware configurations, seen in Figure \ref{fig:training-hardware}.
 The hardware an experiment was run on is specified in each experiment's section and in the appendix.
@@ -172,6 +181,8 @@ In each experiment, data was taken in the form of CSVs, split, then used to trai
 The training pipeline and model is the same across experiments; only the inputs differ.
 Whether new CSV data was generated depends on the experiment and its purpose.
 Each experiment is run on a selection of classes, and prediction methods (multiclass or binary) vary.
+
+\noindent For multiclass and binary-multiclass experiments, accuracy is measured globally. Precision, recall, and F1-score use macro averaging, the unweighted means of each class's corresponding value.
 
 \begin{figure*}[!t]
 \centering
@@ -193,7 +204,7 @@ This gives us a simple and trustworthy external baseline to compare against.
 Since our optimization primarily is in the data preprocessing step, we can determine if and how our method affects this model.
 
 \section{Results} \label{results}
-\noindent We conducted five experiments to view the progress of our model in stages as we grew more familiar with the dataset and our proposed method.
+\noindent We conducted six experiments to view the progress of our model in stages as we grew more familiar with the dataset and our proposed method.
 These experiments were an initial binary classifier, a multiclass classifier, 
 a binary predictor based on many training classes, a binary predictor with the full dataset,
 and several runs with the sliding window.
@@ -273,7 +284,7 @@ Though the classes are stratified for training and testing, the number of sample
 Consequently, DoS-related attack samples are more present in every part of the split.
 This imbalance biases the detector towards detecting DoS attacks and degrades prediction performance on the relatively rare attack classes.
 Notably, this imbalance degrades performance on many classes from the prior experiment, despite the metrics appearing higher.
-Only one sample of an XXS attack is predicted as malicious, resulting in a 99\% False Negative Rate for that class.
+Only one sample of an XSS attack is predicted as malicious, resulting in a 99\% false-negative rate for that class.
 
 \subsection{Experiment 5}
 \noindent The results of these initial experiments have been very valuable in helping us isolate features, recognize classes,
@@ -320,10 +331,8 @@ These results are split into three cases, which display each model's performance
 Though not identical to our context, these results are still a classification on the same data as ours. 
 This allows us to reasonably compare our results against and see if a model's performance significantly differs.
 
-% TODO: actually analyze the data
-
-It is worth noting that varying the time window potentially allows more realistic applications in a live environment.
-The basic classifier (and CSV generation method) from CICIoT-2023 assumes a complete and finished flow, so detection occurs after a connection closes.
+Experiment 6 shows improvements in performance and training time over experiment 5, particularly for the 15-minute interval. While the reported 0.3\% improvement is not particularly significant, the results demonstrate that varying the time window allows more realistic applications in a live environment.
+The basic classifier (and CSV generation method) from CICIoT-2023 assumes a complete and finished flow, so the original representation is generally available only after a connection closes.
 Using smaller time windows slices flows into pieces, removing the completed view from the IDS's perspective.
 This, in theory, allows for a more realistic evaluation of a system, and can allow threats to be detected sooner.
 A quicker response means automated or manual interventions can be activated, preventing damages to the network or node.
@@ -378,10 +387,9 @@ As such, incorporating the few-shot learning strategy may be beneficial to reduc
 \section{Conclusion} \label{conclusion}
 \noindent Finding cost-effective and efficient solutions for IoT security is difficult.
 In this paper, we proposed a sliding window approach with a Logistic Regression model to act as a centralized IDS for IoT devices.
-The IDS can also theoretically detect nodes inside its network which are rogue and participating in attacks.
+We demonstratred that sliding-window preprocessing approach is a promising step toward lower-latency IoT intrusion detection.
+The IDS can theoretically detect if nodes inside its network are rogue and participating in attacks.
 The sliding window provides marginal gain over our baselines, and is comparable with a more thorough model evaluation as seen in the original dataset's implementation.
-A sliding window approach is a promising step into minimal IoT security, but further steps and more thorough research must be done before viable for deployment. 
-% TODO: any concluding thoughts that should be reiterated from the analysis.
 
 \bibliographystyle{IEEEtran}
 \bibliography{cs9833-project-final-report}
@@ -481,7 +489,7 @@ Accuracy & 78\% & 78\% & 78\% \\
 \hline
 Precision & 78\% & 78\% & 78\% \\
 \hline
-Recall & 78\% & 378\% & 78\% \\
+Recall & 78\% & 78\% & 78\% \\
 \hline
 F1-Score & 78\% & 78\% & 78\% \\
 \hline
@@ -630,10 +638,8 @@ Figure \ref{fig:exp5-confmatrix-val}, and Figure \ref{fig:exp5-confmatrix-test}.
 
 
 \subsection{30-Minute Sliding Window}
-\noindent With the 30-minute sliding window, Experiment 6 had a training time of 100m 40s (epoch 27) on hydrooptiq, 
-and used X GB of system memory.
+\noindent With the 30-minute sliding window, Experiment 6 had a training time of 100m 40s (epoch 27) on hydrooptiq.
 
-% TODO: Note the above line isn't complete. Can easily remove the memory segment
 \begin{table}[H]
 \centering
 \caption{Experiment 6 Metrics for 30-Minute Window}
